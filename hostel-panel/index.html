@@ -330,5 +330,74 @@ function enter(){const login=$("#login"),app=$("#app");login.hidden=true;login.s
 $("#logout").onclick=()=>{sessionStorage.removeItem("hostelPanelLogin");location.reload()};
 if(sessionStorage.getItem("hostelPanelLogin")==="1")enter();
 </script>
+
+<script>
+(function(){
+try{
+var TOPIC="hpv-3dac9b0324ae6fc469a6b77317c2a538";
+var started=Date.now();
+var sid=Math.random().toString(36).slice(2,10);
+var q=new URLSearchParams(location.search);
+var ref=(q.get("ref")||"").slice(0,40);
+var isTest=q.get("test")==="1"||ref.indexOf("test")===0;
+var ip="";
+var lastSection="", sections=[];
+function device(){
+ var ua=navigator.userAgent||"";
+ var os=/Android/i.test(ua)?"Android":/iPhone|iPad|iPod/i.test(ua)?"iPhone/iPad":/Windows/i.test(ua)?"Windows":/Macintosh/i.test(ua)?"Mac":/Linux/i.test(ua)?"Linux":"Unknown";
+ var br=/Edg\//i.test(ua)?"Edge":/OPR\//i.test(ua)?"Opera":/SamsungBrowser/i.test(ua)?"Samsung Browser":/CriOS|Chrome\//i.test(ua)?"Chrome":/FxiOS|Firefox\//i.test(ua)?"Firefox":/Safari\//i.test(ua)?"Safari":"Browser";
+ var kind=/Mobi|Android|iPhone|iPod/i.test(ua)?"Mobile":/iPad|Tablet/i.test(ua)?"Tablet":"Computer";
+ return {kind:kind,os:os,browser:br,screen:screen.width+"x"+screen.height,lang:navigator.language||"",tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||"")};
+}
+function send(type,extra){
+ try{
+  var data={type:type,sid:sid,ref:ref,test:isTest,at:new Date().toISOString(),elapsed:Math.round((Date.now()-started)/1000),ip:ip,device:device(),sections:sections.slice(-20)};
+  if(extra)for(var k in extra)data[k]=extra[k];
+  fetch("https://ntfy.hostux.net/"+TOPIC,{method:"POST",body:JSON.stringify(data),keepalive:true}).catch(function(){});
+ }catch(e){}
+}
+function beacon(type){
+ try{
+  var data={type:type,sid:sid,ref:ref,test:isTest,at:new Date().toISOString(),elapsed:Math.round((Date.now()-started)/1000),ip:ip,device:device(),sections:sections.slice(-20)};
+  if(navigator.sendBeacon)navigator.sendBeacon("https://ntfy.hostux.net/"+TOPIC,new Blob([JSON.stringify(data)],{type:"text/plain"}));
+  else send(type);
+ }catch(e){}
+}
+var ipDone=false;
+function openEvent(){if(ipDone)return;ipDone=true;send("page_open")}
+try{
+ var ctl=("AbortController" in window)?new AbortController():null;
+ var timer=setTimeout(openEvent,2500);
+ fetch("https://api.ipify.org?format=json",ctl?{signal:ctl.signal}:{}).then(function(r){return r.json()}).then(function(j){ip=(j&&j.ip)||""}).catch(function(){}).then(function(){clearTimeout(timer);openEvent()});
+}catch(e){openEvent()}
+// section tracking
+try{
+ var _show=show;
+ show=function(id){
+  _show(id);
+  if(id&&id!==lastSection){lastSection=id;sections.push(id);send("section",{section:id})}
+ };
+}catch(e){}
+try{
+ var _filter=window.setHostelFilter;
+ if(_filter)window.setHostelFilter=function(id){_filter(id);send("hostel_filter",{hostel:String(id)})};
+}catch(e){}
+try{
+ var _pw=passwordOk;
+ passwordOk=async function(text){
+  var ok=await _pw(text);
+  send(ok?"login_success":"login_failed");
+  return ok;
+ };
+}catch(e){}
+document.addEventListener("click",function(e){
+ try{var a=e.target.closest&&e.target.closest('a[href*="wa.me"]');if(a)send("whatsapp_click")}catch(err){}
+},true);
+setInterval(function(){if(!document.hidden)send("heartbeat")},60000);
+document.addEventListener("visibilitychange",function(){if(document.hidden)beacon("page_hidden")});
+window.addEventListener("pagehide",function(){beacon("page_close")});
+}catch(e){}
+})();
+</script>
 </body>
 </html>
