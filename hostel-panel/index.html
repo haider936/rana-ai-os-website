@@ -89,7 +89,7 @@ main,.layout,.card{min-width:0}.card{overflow-x:auto}
 <a class="waFloat" href="https://wa.me/923099360316?text=Assalamualaikum%2C%20mujhe%20hostel%20panel%20ke%20baray%20mein%20maloomat%20chahiye" target="_blank" rel="noopener">WhatsApp · 03099360316</a>
 
 <script>
-const PASS_HASH="9407e8a9fa37f4f20e55840f8df3a63842c86990bc572b865f6d5f6357694b93";
+const PASS_HASH="12bdb60a298e6fe1c027e977443cec743c7dbe016b034d02d5f6f916e7da5ca6";
 const KEY="hostelPanelDemoV2";
 const money=n=>"Rs "+Number(n||0).toLocaleString("en-PK");
 const today=new Date(), ym=today.toISOString().slice(0,7);
@@ -316,7 +316,7 @@ window.exportCsv=()=>{
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="hostel-report.csv";a.click();URL.revokeObjectURL(a.href);
 };
 async function sha256(text){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(text));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
-function fallbackCheck(text){let h=5381;for(let i=0;i<text.length;i++)h=((h*33)+text.charCodeAt(i))>>>0;return h===1603612458}
+function fallbackCheck(text){let h=5381;for(let i=0;i<text.length;i++)h=((h*33)+text.charCodeAt(i))>>>0;return h===2519214505}
 async function passwordOk(text){
  try{if(window.crypto&&crypto.subtle)return await sha256(text)===PASS_HASH}catch(err){}
  return fallbackCheck(text);
