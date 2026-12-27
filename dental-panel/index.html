@@ -44,6 +44,8 @@ header{padding:12px 14px;flex-wrap:wrap}header h1{font-size:17px}.grid{grid-temp
 <section id="login"><form class="loginBox" id="loginForm">
 <div class="logo">D</div><h1>Dental Clinic Panel</h1>
 <p class="muted">Apne business ka naam likhein aur seedha panel ke andar jayein. Password koi nahi hai.</p>
+<label>Language / زبان</label>
+<select class="langSel"><option value="en">English</option><option value="ur">اردو</option><option value="roman">Roman Urdu</option></select>
 <label>Clinic / Business Name</label>
 <input id="bizInput" type="text" autocomplete="organization" placeholder="Masalan: Demo Dental Clinic">
 <label>Apna Number (optional)</label>
@@ -56,6 +58,7 @@ header{padding:12px 14px;flex-wrap:wrap}header h1{font-size:17px}.grid{grid-temp
 <header><button class="btn secondary" id="menuBtn" style="display:none">☰ Menu</button>
 <div style="flex:1;min-width:0"><h1><span id="bizName">Demo Dental Clinic</span> <span class="badge">Demo</span></h1>
 <div class="sub">Rana AI · Appointments · Patients · Payment · Reminders</div></div>
+<select class="langSel" style="width:auto;margin:0"><option value="en">English</option><option value="ur">اردو</option><option value="roman">Roman Urdu</option></select>
 <button class="btn secondary" id="logout">Logout</button></header>
 <div id="navOverlay" hidden></div>
 <div class="layout"><nav id="nav"></nav><main>
@@ -79,6 +82,118 @@ const money=n=>"Rs "+Number(n||0).toLocaleString("en-PK");
 let S; try{S=JSON.parse(localStorage.getItem(KEY))||structuredClone(CFG.seed)}catch(e){S=structuredClone(CFG.seed)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 save();
+
+const LANG={
+"Dashboard":["Dashboard","ڈیش بورڈ"],
+"Appointments":["Appointments","اپائنٹمنٹس"],"Walk-in Queue":["Walk-in Queue","واک ان قطار"],"Walk-in queue":["Walk-in queue","واک ان قطار"],
+"Customers / Packages":["Customers / Packages","کسٹمرز / پیکیجز"],"Services / Rates":["Services / Rates","سروسز / ریٹس"],
+"Billing":["Billing","بلنگ"],"Staff / Commission":["Staff / Commission","اسٹاف / کمیشن"],
+"Rozana Hisaab":["Daily Accounts","روزانہ حساب"],"Enquiries":["Enquiries","انکوائریز"],
+"Reports":["Reports","رپورٹس"],"Customization":["Customization","کسٹمائزیشن"],
+"Orders":["Orders","آرڈرز"],"Menu / Rates":["Menu / Rates","مینو / ریٹس"],"Customers":["Customers","کسٹمرز"],
+"Delivery":["Delivery","ڈیلیوری"],"Advance Booking":["Advance Booking","ایڈوانس بکنگ"],"Advance booking":["Advance booking","ایڈوانس بکنگ"],
+"Patients":["Patients","مریض"],"Treatment / Payment":["Treatment / Payment","علاج / ادائیگی"],
+"Reminder List":["Reminder List","یاد دہانی فہرست"],"Reminder list":["Reminder list","یاد دہانی فہرست"],"Lab Record":["Lab Record","لیب ریکارڈ"],
+"Aaj ki Appointments — har staff ka alag column":["Today's Appointments — separate column for each staff","آج کی اپائنٹمنٹس — ہر اسٹاف کا الگ کالم"],
+"Walk-in Queue — token number":["Walk-in Queue — token number","واک ان قطار — ٹوکن نمبر"],
+"Customer Record aur Package Baqi":["Customer Record and Remaining Package","کسٹمر ریکارڈ اور باقی پیکیج"],
+"Services aur Rates":["Services and Rates","سروسز اور ریٹس"],
+"Billing — cash, JazzCash, Easypaisa":["Billing — cash, JazzCash, Easypaisa","بلنگ — نقد، جاز کیش، ایزی پیسہ"],
+"Staff Duty aur Commission":["Staff Duty and Commission","اسٹاف ڈیوٹی اور کمیشن"],
+"Rozana Hisaab — aamdani aur kharcha":["Daily Accounts — income and expenses","روزانہ حساب — آمدنی اور خرچہ"],
+"Nayi Enquiries — follow-up ke liye":["New Enquiries — for follow-up","نئی انکوائریز — فالو اپ کے لیے"],
+"Aaj ke Orders — naya, ban raha hai, tayyar, delivery par":["Today's Orders — new, preparing, ready, out for delivery","آج کے آرڈرز — نیا، بن رہا ہے، تیار، ڈیلیوری پر"],
+"Menu aur Rates — roz ka special alag":["Menu and Rates — daily special separate","مینو اور ریٹس — روز کا اسپیشل الگ"],
+"Customer Record — naam, number, address":["Customer Record — name, number, address","کسٹمر ریکارڈ — نام، نمبر، پتہ"],
+"Delivery Hisaab — rider aur cash wapas":["Delivery Accounts — rider and cash returned","ڈیلیوری حساب — رائیڈر اور نقد واپس"],
+"Advance Booking aur Enquiries":["Advance Booking and Enquiries","ایڈوانس بکنگ اور انکوائریز"],
+"Aaj ki Appointments — doctor ke alag column":["Today's Appointments — separate column for each doctor","آج کی اپائنٹمنٹس — ڈاکٹر کے الگ کالم"],
+"Patient Record aur Treatment History":["Patient Record and Treatment History","مریض ریکارڈ اور علاج کی تاریخ"],
+"Treatment Plan aur Payment Qist":["Treatment Plan and Payment Installments","علاج کا منصوبہ اور ادائیگی کی قسط"],
+"Reminder List — kis ko call/message karna hai":["Reminder List — who to call/message","یاد دہانی فہرست — کس کو کال/پیغام کرنا ہے"],
+"Lab Record — crown, denture kab wapas aana hai":["Lab Record — when crown/denture returns","لیب ریکارڈ — کراؤن، ڈینچر کب واپس آنا ہے"],
+"Aaj ki appointments":["Today's appointments","آج کی اپائنٹمنٹس"],"Saari bookings ek nazar mein":["All bookings at a glance","ساری بکنگز ایک نظر میں"],
+"Token ke hisaab se":["By token number","ٹوکن کے حساب سے"],"Aaj ki billing":["Today's billing","آج کی بلنگ"],
+"Cash + online":["Cash + online","نقد + آن لائن"],"Package wale customer":["Package customers","پیکیج والے کسٹمر"],
+"Baqi sittings record mein":["Remaining sittings in record","باقی سٹنگز ریکارڈ میں"],
+"Aaj ke orders":["Today's orders","آج کے آرڈرز"],"Har order ki halat ek nazar mein":["Every order status at a glance","ہر آرڈر کی حالت ایک نظر میں"],
+"Menu items":["Menu items","مینو آئٹمز"],"Rates ke saath":["With rates","ریٹس کے ساتھ"],
+"Aaj ki sale":["Today's sale","آج کی سیل"],"Orders ki kul raqam":["Total order amount","آرڈرز کی کل رقم"],
+"Dawat aur bare order":["Events and large orders","دعوت اور بڑے آرڈر"],
+"Doctor ke hisaab se":["By doctor","ڈاکٹر کے حساب سے"],"Patient record":["Patient record","مریض ریکارڈ"],
+"History ke saath":["With history","تاریخ کے ساتھ"],"Baqi payment":["Remaining payment","باقی ادائیگی"],
+"Qiston ki baqi raqam":["Remaining installment amount","قسطوں کی باقی رقم"],
+"Kal call karne wale":["To call tomorrow","کل کال کرنے والے"],
+"Service ke hisaab se aamdani":["Income by service","سروس کے حساب سے آمدنی"],
+"Order halat ke hisaab se sale":["Sale by order status","آرڈر حالت کے حساب سے سیل"],
+"Treatment ke hisaab se fees":["Fees by treatment","علاج کے حساب سے فیس"],
+"Summary":["Summary","خلاصہ"],
+"Mahine ki report: konsi service zyada chali, konsa staff zyada kamaya, kul aamdani kitni hui, sab ek nazar mein.":["Monthly report: which service sold most, which staff earned most, total income — all at a glance.","مہینے کی رپورٹ: کون سی سروس زیادہ چلی، کون سا اسٹاف زیادہ کمایا، کل آمدنی کتنی ہوئی، سب ایک نظر میں۔"],
+"Mahine ki report: konsi dish zyada biki, kis din zyada sale hui, kul aamdani kitni hai, sab ek nazar mein.":["Monthly report: which dish sold most, which day had most sales, total income — all at a glance.","مہینے کی رپورٹ: کون سی ڈش زیادہ بکی، کس دن زیادہ سیل ہوئی، کل آمدنی کتنی ہے، سب ایک نظر میں۔"],
+"Mahine ki report: kitne patient aaye, konsa treatment zyada hua, baqi payment kul kitni hai, sab ek nazar mein.":["Monthly report: how many patients came, which treatment was most common, total remaining payment — all at a glance.","مہینے کی رپورٹ: کتنے مریض آئے، کون سا علاج زیادہ ہوا، باقی ادائیگی کل کتنی ہے، سب ایک نظر میں۔"],
+"Time":["Time","وقت"],"Customer":["Customer","کسٹمر"],"Service":["Service","سروس"],"Staff":["Staff","اسٹاف"],
+"Status":["Status","حالت"],"Token":["Token","ٹوکن"],"Intezar":["Waiting time","انتظار"],
+"Mobile":["Mobile","موبائل"],"Package / Service":["Package / Service","پیکیج / سروس"],
+"Baqi Sittings":["Remaining Sittings","باقی سٹنگز"],"Package Khatam":["Package Ends","پیکیج ختم"],
+"Rate":["Rate","ریٹ"],"Raqam":["Amount","رقم"],"Tareeqa":["Method","طریقہ"],"Kaam":["Role","کام"],
+"Duty":["Duty","ڈیوٹی"],"Aaj ki Sale":["Today's Sale","آج کی سیل"],"Commission":["Commission","کمیشن"],
+"Kharcha":["Expense","خرچہ"],"Tareekh":["Date","تاریخ"],"Naam":["Name","نام"],"Kya poochha":["What they asked","کیا پوچھا"],
+"Order":["Order","آرڈر"],"Items":["Items","آئٹمز"],"Advance":["Advance","ایڈوانس"],"Halat":["Status","حالت"],
+"Dish":["Dish","ڈش"],"Tafseel":["Details","تفصیل"],"Address":["Address","پتہ"],"Aakhri order":["Last order","آخری آرڈر"],
+"Rider":["Rider","رائیڈر"],"Delivery Charges":["Delivery Charges","ڈیلیوری چارجز"],"Cash Wapas":["Cash Returned","نقد واپس"],
+"Kya chahiye":["What they need","کیا چاہیے"],"Patient":["Patient","مریض"],"Treatment":["Treatment","علاج"],
+"Doctor":["Doctor","ڈاکٹر"],"Umar":["Age","عمر"],"Treatment History":["Treatment History","علاج کی تاریخ"],
+"Agla Visit":["Next Visit","اگلا وزٹ"],"Kul Fees":["Total Fees","کل فیس"],"Di Gayi":["Paid","دی گئی"],
+"Baqi":["Remaining","باقی"],"Wajah":["Reason","وجہ"],"Lab Kaam":["Lab Work","لیب کام"],
+"Bheja":["Sent","بھیجا"],"Wapas Aana Hai":["Return Due","واپس آنا ہے"],"Lab Kharcha":["Lab Cost","لیب خرچہ"],
+"Naya record add karein":["Add new record","نیا ریکارڈ شامل کریں"],"Add Karein":["Add","شامل کریں"],
+"Abhi koi record nahi":["No record yet","ابھی کوئی ریکارڈ نہیں"],
+"Koi booking nahi, time khaali hai.":["No booking, time is free.","کوئی بکنگ نہیں، وقت خالی ہے۔"],
+"Business ka naam":["Business name","کاروبار کا نام"],"Owner ka naam":["Owner name","مالک کا نام"],
+"Save Karein":["Save","محفوظ کریں"],"Demo data":["Demo data","ڈیمو ڈیٹا"],
+"Ye demo hai, is mein nakli data hai. Asal panel aap ke business ke hisaab se bana kar diya jayega.":["This is a demo with sample data. The real panel will be made for your business.","یہ ڈیمو ہے، اس میں نمونہ ڈیٹا ہے۔ اصل پینل آپ کے کاروبار کے حساب سے بنا کر دیا جائے گا۔"],
+"Demo data reset karein":["Reset demo data","ڈیمو ڈیٹا ری سیٹ کریں"],
+"Confirm":["Confirmed","تصدیق شدہ"],"Waiting":["Waiting","انتظار"],"Active":["Active","فعال"],
+"Paid":["Paid","ادا شدہ"],"Partial":["Partial","جزوی"],"Pending":["Pending","زیر التوا"],
+"Naya":["New","نیا"],"New":["New","نیا"],"Called":["Called","کال کی گئی"],"Regular":["Regular","مستقل"],
+"Tayyar":["Ready","تیار"],"Ban raha hai":["Preparing","بن رہا ہے"],"Delivery par gaya":["Out for delivery","ڈیلیوری پر گیا"],
+"Mukammal":["Completed","مکمل"],"Special":["Special","اسپیشل"],"Khatam":["Finished","ختم"],
+"Khatam honay wala":["Ending soon","ختم ہونے والا"],"Qist baqi":["Installment remaining","قسط باقی"],
+"Lab mein hai":["At lab","لیب میں ہے"],"Cash":["Cash","نقد"],"Bank":["Bank","بینک"],
+"Apne business ka naam likhein aur seedha panel ke andar jayein. Password koi nahi hai.":["Write your business name and go straight into the panel. There is no password.","اپنے کاروبار کا نام لکھیں اور سیدھا پینل کے اندر جائیں۔ پاس ورڈ کوئی نہیں ہے۔"],
+"Salon / Business Name":["Salon / Business Name","سیلون / کاروبار کا نام"],
+"Restaurant / Business Name":["Restaurant / Business Name","ریسٹورنٹ / کاروبار کا نام"],
+"Clinic / Business Name":["Clinic / Business Name","کلینک / کاروبار کا نام"],
+"Apna Number (optional)":["Your Number (optional)","اپنا نمبر (اختیاری)"],
+"Panel Mein Jayein":["Enter Panel","پینل میں جائیں"],"Logout":["Logout","لاگ آؤٹ"],
+"Rana AI · Appointments · Packages · Staff · Hisaab":["Rana AI · Appointments · Packages · Staff · Accounts","Rana AI · اپائنٹمنٹس · پیکیجز · اسٹاف · حساب"],"Rana AI · Orders · Menu · Delivery · Hisaab":["Rana AI · Orders · Menu · Delivery · Accounts","Rana AI · آرڈرز · مینو · ڈیلیوری · حساب"],"Rana AI · Appointments · Patients · Payment · Reminders":["Rana AI · Appointments · Patients · Payment · Reminders","Rana AI · اپائنٹمنٹس · مریض · ادائیگی · یاد دہانی"],"Menu":["Menu","مینو"],"Demo":["Demo","ڈیمو"],
+"Appointments · Packages · Staff · Hisaab":["Appointments · Packages · Staff · Accounts","اپائنٹمنٹس · پیکیجز · اسٹاف · حساب"],
+"Orders · Menu · Delivery · Hisaab":["Orders · Menu · Delivery · Accounts","آرڈرز · مینو · ڈیلیوری · حساب"],
+"Appointments · Patients · Payment · Reminders":["Appointments · Patients · Payment · Reminders","اپائنٹمنٹس · مریض · ادائیگی · یاد دہانی"],
+"Business ka naam ya apna number likhein, phir andar jayein.":["Write your business name or your number, then enter.","کاروبار کا نام یا اپنا نمبر لکھیں، پھر اندر جائیں۔"],
+"Customer naam":["Customer name","کسٹمر کا نام"],"Patient naam":["Patient name","مریض کا نام"],
+"Staff naam":["Staff name","اسٹاف کا نام"],"Order number":["Order number","آرڈر نمبر"],
+"Kul fees":["Total fees","کل فیس"],"Di gayi":["Paid","دی گئی"],"Wapas":["Return","واپس"],"Kharcha ":["Expense","خرچہ"]
+};
+let curLang="en";try{curLang=localStorage.getItem(KEY+"Lang")||"en"}catch(e){}
+function trText(t){if(curLang==="roman")return t;const k=t.trim();const e=LANG[k];if(!e)return t;
+ return t.replace(k,curLang==="ur"?e[1]:e[0])}
+function applyLang(){
+ document.documentElement.lang=curLang==="ur"?"ur":"en";
+ document.documentElement.dir=curLang==="ur"?"rtl":"ltr";
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+ nodes.forEach(n=>{if(n.parentElement&&["SCRIPT","STYLE"].includes(n.parentElement.tagName))return;
+  if(n.__orig===undefined)n.__orig=n.nodeValue;
+  n.nodeValue=curLang==="roman"?n.__orig:trText(n.__orig)});
+ document.querySelectorAll("[placeholder]").forEach(el=>{
+  if(el.__origPh===undefined)el.__origPh=el.getAttribute("placeholder");
+  el.setAttribute("placeholder",curLang==="roman"?el.__origPh:trText(el.__origPh))});
+ document.querySelectorAll(".langSel").forEach(sel=>sel.value=curLang);
+}
+function setLang(l){curLang=l;try{localStorage.setItem(KEY+"Lang",l)}catch(e){}applyLang()}
+document.querySelectorAll(".langSel").forEach(sel=>sel.onchange=()=>setLang(sel.value));
+
 function badge(v){const s=String(v).toLowerCase();let c="badge";
  if(/pending|waiting|new|ban raha|in progress|partial|baqi|due/.test(s))c+=" amber";
  if(/cancel|miss|overdue|band|khatam/.test(s))c+=" red";
@@ -134,7 +249,7 @@ function render(){
  const rb=$("#resetBtn");if(rb)rb.onclick=()=>{S=structuredClone(CFG.seed);save();render();show("dashboard")};
 }
 let current="dashboard";
-function show(id){current=id;document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+id));
+function show(id){current=id;applyLang();document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+id));
  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===id));
  document.body.classList.remove("navOpen");$("#navOverlay").hidden=true;window.scrollTo(0,0)}
 $("#menuBtn").onclick=()=>{document.body.classList.add("navOpen");$("#navOverlay").hidden=false};
@@ -145,11 +260,11 @@ $("#loginForm").onsubmit=e=>{e.preventDefault();
  const biz=name||CFG.demoName;
  S.settings={name:biz,owner:S.settings?.owner||"Owner",contact:num};save();
  try{sessionStorage.setItem(KEY+"Entry",JSON.stringify({name:biz,number:num}))}catch(err){}
- if(window.__visitSend)window.__visitSend("entry",{panel:CFG.key,business:biz,number:num});
+ applyLang();if(window.__visitSend)window.__visitSend("entry",{panel:CFG.key,business:biz,number:num});
  enter()};
 function enter(){$("#login").hidden=true;$("#login").style.display="none";$("#app").hidden=false;$("#app").style.display="block";render();show("dashboard")}
 $("#logout").onclick=()=>{sessionStorage.removeItem(KEY+"Entry");location.reload()};
-try{const prev=JSON.parse(sessionStorage.getItem(KEY+"Entry")||"null");
+applyLang();try{const prev=JSON.parse(sessionStorage.getItem(KEY+"Entry")||"null");
  if(prev&&prev.name){S.settings={name:prev.name,owner:S.settings?.owner||"Owner",contact:prev.number||""};save();enter()}}catch(e){}
 </script>
 <script>
