@@ -46,7 +46,7 @@ header{padding:12px 14px;flex-wrap:wrap}header h1{font-size:17px}.grid{grid-temp
 <p class="muted">Apne business ka naam likhein aur seedha panel ke andar jayein. Password koi nahi hai.</p>
 <label>Language / زبان</label>
 <select class="langSel"><option value="en">English</option><option value="ur">اردو</option><option value="roman">Roman Urdu</option></select>
-<label>Restaurant / Business Name</label>
+<label>Enter your Restaurant Name OR Business Name</label>
 <input id="bizInput" type="text" autocomplete="organization" placeholder="Masalan: Demo Kitchen">
 <label>Apna Number (optional)</label>
 <input id="numInput" type="tel" autocomplete="tel" placeholder="03XX-XXXXXXX">
@@ -56,7 +56,7 @@ header{padding:12px 14px;flex-wrap:wrap}header h1{font-size:17px}.grid{grid-temp
 </form></section>
 <div id="app" hidden>
 <header><button class="btn secondary" id="menuBtn" style="display:none">☰ Menu</button>
-<div style="flex:1;min-width:0"><h1><span id="bizName">Demo Kitchen</span> <span class="badge">Demo</span></h1>
+<div style="flex:1;min-width:0"><h1><span id="bizName" class="bizName">Demo Kitchen</span> <span class="badge">Demo</span></h1>
 <div class="sub">Rana AI · Orders · Menu · Delivery · Hisaab</div></div>
 <select class="langSel" style="width:auto;margin:0"><option value="en">English</option><option value="ur">اردو</option><option value="roman">Roman Urdu</option></select>
 <button class="btn secondary" id="logout">Logout</button></header>
@@ -71,7 +71,7 @@ header{padding:12px 14px;flex-wrap:wrap}header h1{font-size:17px}.grid{grid-temp
 <section class="view" id="view-bookings"></section>
 <section class="view" id="view-reports"></section>
 <section class="view" id="view-settings"></section>
-<footer>Restaurant Order Panel by <b>Rana AI</b><br>WhatsApp: <a href="https://wa.me/923099360316">03099360316</a></footer>
+<footer><span class="bizName">Demo Kitchen</span> · Restaurant Order Panel by <b>Rana AI</b><br>WhatsApp: <a href="https://wa.me/923099360316">03099360316</a></footer>
 </main></div></div>
 <a class="waFloat" href="https://wa.me/923099360316?text=Assalamualaikum%2C%20mujhe%20panel%20ke%20baray%20mein%20maloomat%20chahiye" target="_blank" rel="noopener">WhatsApp · 03099360316</a>
 <script>
@@ -166,7 +166,7 @@ const LANG={
 "Clinic / Business Name":["Clinic / Business Name","کلینک / کاروبار کا نام"],
 "Apna Number (optional)":["Your Number (optional)","اپنا نمبر (اختیاری)"],
 "Panel Mein Jayein":["Enter Panel","پینل میں جائیں"],"Logout":["Logout","لاگ آؤٹ"],
-"Rana AI · Appointments · Packages · Staff · Hisaab":["Rana AI · Appointments · Packages · Staff · Accounts","Rana AI · اپائنٹمنٹس · پیکیجز · اسٹاف · حساب"],"Rana AI · Orders · Menu · Delivery · Hisaab":["Rana AI · Orders · Menu · Delivery · Accounts","Rana AI · آرڈرز · مینو · ڈیلیوری · حساب"],"Rana AI · Appointments · Patients · Payment · Reminders":["Rana AI · Appointments · Patients · Payment · Reminders","Rana AI · اپائنٹمنٹس · مریض · ادائیگی · یاد دہانی"],"Menu":["Menu","مینو"],"Demo":["Demo","ڈیمو"],
+"Rana AI · Appointments · Packages · Staff · Hisaab":["Rana AI · Appointments · Packages · Staff · Accounts","Rana AI · اپائنٹمنٹس · پیکیجز · اسٹاف · حساب"],"Rana AI · Orders · Menu · Delivery · Hisaab":["Rana AI · Orders · Menu · Delivery · Accounts","Rana AI · آرڈرز · مینو · ڈیلیوری · حساب"],"Rana AI · Appointments · Patients · Payment · Reminders":["Rana AI · Appointments · Patients · Payment · Reminders","Rana AI · اپائنٹمنٹس · مریض · ادائیگی · یاد دہانی"],"Enter your Salon Name OR Business Name":["Enter your Salon Name OR Business Name","اپنے سیلون کا نام یا کاروبار کا نام لکھیں"],"Enter your Restaurant Name OR Business Name":["Enter your Restaurant Name OR Business Name","اپنے ریسٹورنٹ کا نام یا کاروبار کا نام لکھیں"],"Enter your Clinic Name OR Business Name":["Enter your Clinic Name OR Business Name","اپنے کلینک کا نام یا کاروبار کا نام لکھیں"],"Menu":["Menu","مینو"],"Demo":["Demo","ڈیمو"],
 "Appointments · Packages · Staff · Hisaab":["Appointments · Packages · Staff · Accounts","اپائنٹمنٹس · پیکیجز · اسٹاف · حساب"],
 "Orders · Menu · Delivery · Hisaab":["Orders · Menu · Delivery · Accounts","آرڈرز · مینو · ڈیلیوری · حساب"],
 "Appointments · Patients · Payment · Reminders":["Appointments · Patients · Payment · Reminders","اپائنٹمنٹس · مریض · ادائیگی · یاد دہانی"],
@@ -226,11 +226,10 @@ function reports(){const r=CFG.report;const rows=S[r.id]||[];
  `<p><b>${esc(k)}</b> <span class="muted">${r.money?money(v):v}</span></p><div class="bar"><i style="width:${Math.round(v/max*100)}%"></i></div>`).join("")}</div>
  <div class="card"><h3>Summary</h3><p>${esc(CFG.reportNote)}</p></div>`}
 function render(){
- $("#bizName").textContent=S.settings?.name||CFG.demoName;
  $("#nav").innerHTML=CFG.sections.map(s=>`<button data-view="${s.id}">${esc(s.nav)}</button>`).join("");
  document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>show(b.dataset.view));
  CFG.sections.forEach(sec=>{const el=$("#view-"+sec.id);if(!el)return;
-  if(sec.id==="dashboard")el.innerHTML=`<h2>Dashboard</h2><div class="grid">${stats()}</div><div style="height:14px"></div>${table(CFG.sections[1])}`;
+  if(sec.id==="dashboard")el.innerHTML=`<h2><span class="bizName"></span> — Dashboard</h2><div class="grid">${stats()}</div><div style="height:14px"></div>${table(CFG.sections[1])}`;
   else if(sec.id==="reports")el.innerHTML=`<h2>Reports</h2>${reports()}`;
   else if(sec.id==="settings")el.innerHTML=`<h2>Customization</h2><form class="card formGrid" id="setForm">
     <div><label>Business ka naam</label><input name="name" value="${esc(S.settings?.name||CFG.demoName)}"></div>
@@ -240,6 +239,7 @@ function render(){
     <button class="btn secondary" id="resetBtn">Demo data reset karein</button></div>`;
   else el.innerHTML=`<h2>${esc(sec.title)}</h2>${sec.calendar?calendar(sec):""}${table(sec)}${addForm(sec)}`;
  });
+ document.querySelectorAll(".bizName").forEach(el=>el.textContent=S.settings?.name||CFG.demoName); document.title=(S.settings?.name||CFG.demoName)+" — "+CFG.demoName.replace("Demo ","")+" Panel · Rana AI";
  document.querySelectorAll("[data-add]").forEach(f=>f.onsubmit=e=>{e.preventDefault();
   const sec=CFG.sections.find(s=>s.id===f.dataset.add);const fd=new FormData(f);const row={};
   sec.add.forEach(x=>row[x.k]=x.type==="number"?Number(fd.get(x.k)):fd.get(x.k));
