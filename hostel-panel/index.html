@@ -266,7 +266,7 @@ function render(){
  document.documentElement.style.setProperty("--greenBg",th[2]);
  const views=["dashboard","beds","residents","payments","deposits","expenses","mess","complaints","staff","enquiries","reports","settings"];
  $("#nav").innerHTML=views.map(v=>`<button type="button" data-view="${v}" class="${v===view?"active":""}">${t(v)}</button>`).join("");
- $$("#nav button").forEach(b=>b.onclick=()=>{view=b.dataset.view;document.body.classList.remove("navOpen");render();window.scrollTo(0,0)});
+ $$("#nav button").forEach(b=>b.onclick=()=>{view=b.dataset.view;if(window.__track)window.__track("section",{section:view});document.body.classList.remove("navOpen");render();window.scrollTo(0,0)});
  $("#hostelChips").innerHTML=[0,1,2,3].map(id=>`<button type="button" class="chip ${sel===id?"active":""}" data-h="${id}">${id===0?t("all"):esc(hName(id))}</button>`).join("");
  $$("#hostelChips .chip").forEach(c=>c.onclick=()=>{sel=+c.dataset.h;render()});
  $$(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+view));
@@ -293,7 +293,7 @@ function render(){
  drawChat();
  $("#chatForm").onsubmit=e=>{e.preventDefault();const inp=$("#chatInput"),q=inp.value.trim();if(!q)return;inp.value="";lastRequest=q;
   if(!chatLog.length)chatLog.push({who:"bot",text:t("chatHello")});
-  chatLog.push({who:"me",text:q});
+  chatLog.push({who:"me",text:q});if(window.__track)window.__track("chatbot_message",{text:q.slice(0,500)});
   const s2=q.toLowerCase();let ans;
   if(/photo|register|tasveer|تصویر|رجسٹر/.test(s2))ans=t("chatPhoto");
   else if(/due|baqi|بقایا|rent|kiraya|کرایہ/.test(s2))ans=t("chatDues").replace("{v}",money(dues));
@@ -303,7 +303,7 @@ function render(){
   else if(/add|change|badal|shamil|تبدیل|شامل/.test(s2))ans=t("chatChange");
   else ans=t("chatDefault");
   chatLog.push({who:"bot",text:ans});drawChat()};
- $("#photoInput").onchange=e=>{const files=[...e.target.files];photoCount=files.length;
+ $("#photoInput").onchange=e=>{const files=[...e.target.files];photoCount=files.length;if(window.__track)window.__track("photo_selected",{count:files.length});
   $("#photoGrid").innerHTML=files.map(f=>`<img alt="" src="${URL.createObjectURL(f)}">`).join("");
   $("#photoMsg").textContent=files.length?files.length+" "+t("photoCount"):""};
 
@@ -444,7 +444,7 @@ $("#navOverlay").onclick=()=>document.body.classList.remove("navOpen");
 $("#exitBtn").onclick=()=>{$("#app").hidden=true;$("#entry").hidden=false;document.body.classList.remove("navOpen")};
 function openPanel(){entry={hostel:$("#inHostel").value.trim(),owner:$("#inOwner").value.trim(),mobile:$("#inMobile").value.trim()};
  if(!entry.hostel){$("#entryErr").textContent=t("errReq");return false}
- $("#entryErr").textContent="";$("#entry").hidden=true;$("#app").hidden=false;render();window.scrollTo(0,0);return true}
+ $("#entryErr").textContent="";if(window.__track)window.__track("entry",{hostel:entry.hostel,owner:entry.owner,number:entry.mobile,language:lang});$("#entry").hidden=true;$("#app").hidden=false;render();window.scrollTo(0,0);return true}
 $("#entryForm").onsubmit=e=>{e.preventDefault();openPanel()};
 render();
 /* Screenshot / check helpers: ?demo=1&view=residents&lang=roman  and  ?check=1 */
@@ -453,6 +453,51 @@ if(q.get("lang")){lang=q.get("lang");try{localStorage.setItem("ranaHostelLang",l
 if(q.get("demo")){$("#inHostel").value=q.get("hostel")||"Al Hafiz Boys Hostel";$("#inOwner").value=q.has("owner")?q.get("owner"):"Hafiz Bilal";$("#inMobile").value=q.has("mobile")?q.get("mobile"):"03099360316";if(q.get("view"))view=q.get("view");openPanel()}
 else render();
 if(q.get("check")){setTimeout(()=>{const de=document.documentElement;const div=document.createElement("div");div.id="checkResult";div.textContent="CHECK innerWidth="+innerWidth+" scrollWidth="+de.scrollWidth+" bodyScrollWidth="+document.body.scrollWidth+" overflow="+(de.scrollWidth>innerWidth||document.body.scrollWidth>innerWidth);document.body.appendChild(div)},300)}
+</script>
+
+<script>
+(function(){try{
+var TOPIC="hpv-3dac9b0324ae6fc469a6b77317c2a538",SERVER="https://ntfy.hostux.net";
+var started=Date.now(),sid=Math.random().toString(36).slice(2,10);
+var q=new URLSearchParams(location.search);
+var ref=(q.get("ref")||"").slice(0,60);
+var isTest=q.get("test")==="1"||q.get("demo")==="1"||ref.indexOf("test")===0;
+var ip="",loc={},entryInfo={},sections=[],opened=false;
+function device(){var ua=navigator.userAgent||"";
+ var os=/Android/i.test(ua)?"Android":/iPhone|iPad|iPod/i.test(ua)?"iPhone/iPad":/Windows/i.test(ua)?"Windows":/Macintosh/i.test(ua)?"Mac":/Linux/i.test(ua)?"Linux":"Unknown";
+ var br=/Edg\//i.test(ua)?"Edge":/OPR\//i.test(ua)?"Opera":/SamsungBrowser/i.test(ua)?"Samsung Browser":/CriOS|Chrome\//i.test(ua)?"Chrome":/FxiOS|Firefox\//i.test(ua)?"Firefox":/Safari\//i.test(ua)?"Safari":"Browser";
+ var kind=/Mobi|Android|iPhone|iPod/i.test(ua)?"Mobile":/iPad|Tablet/i.test(ua)?"Tablet":"Computer";
+ return{kind:kind,os:os,browser:br,screen:screen.width+"x"+screen.height,lang:navigator.language||"",tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||"")};}
+function payload(type,extra){var d={type:type,panel:"hostelPanelV3",sid:sid,ref:ref,test:isTest,at:new Date().toISOString(),elapsed:Math.round((Date.now()-started)/1000),ip:ip,location:loc,device:device(),sections:sections.slice(-25),hostel:entryInfo.hostel||"",owner:entryInfo.owner||"",number:entryInfo.number||""};
+ if(extra)for(var k in extra)d[k]=extra[k];return d;}
+function send(type,extra){try{fetch(SERVER+"/"+TOPIC,{method:"POST",body:JSON.stringify(payload(type,extra)),keepalive:true}).catch(function(){})}catch(e){}}
+function beacon(type){try{var b=JSON.stringify(payload(type));
+ if(navigator.sendBeacon)navigator.sendBeacon(SERVER+"/"+TOPIC,new Blob([b],{type:"text/plain"}));else send(type);}catch(e){}}
+window.__track=function(type,extra){extra=extra||{};
+ if(type==="entry"){entryInfo={hostel:extra.hostel||"",owner:extra.owner||"",number:extra.number||""};}
+ if(type==="section"&&extra.section&&sections[sections.length-1]!==extra.section)sections.push(extra.section);
+ send(type,extra);};
+document.addEventListener("click",function(e){try{var a=e.target.closest&&e.target.closest('a[href*="wa.me"]');if(a)send("whatsapp_click",{href:(a.getAttribute("href")||"").slice(0,200)})}catch(err){}},true);
+setInterval(function(){if(!document.hidden)send("heartbeat")},60000);
+document.addEventListener("visibilitychange",function(){if(document.hidden)beacon("page_hidden")});
+window.addEventListener("pagehide",function(){beacon("page_close")});
+function openOnce(){if(opened)return;opened=true;send("page_open");}
+var sources=[
+ ["https://ipapi.co/json/",function(j){return{ip:j.ip,city:j.city,region:j.region,country:j.country_name,org:j.org}}],
+ ["https://ipwho.is/",function(j){return{ip:j.ip,city:j.city,region:j.region,country:j.country,org:(j.connection&&j.connection.isp)||""}}],
+ ["https://api.ipify.org?format=json",function(j){return{ip:j.ip}}]
+];
+var done=false,timer=setTimeout(openOnce,3000);
+sources.forEach(function(src){try{
+ var ctl=("AbortController" in window)?new AbortController():null;
+ var to=setTimeout(function(){if(ctl)ctl.abort()},3500);
+ fetch(src[0],ctl?{signal:ctl.signal}:{}).then(function(r){return r.json()}).then(function(j){
+  clearTimeout(to);if(done||!j||!j.ip)return;done=true;
+  var v=src[1](j);ip=v.ip||"";loc={city:v.city||"",region:v.region||"",country:v.country||"",org:v.org||"",source:"ip"};
+  if(opened)send("ip_update");else{clearTimeout(timer);openOnce();}
+ }).catch(function(){clearTimeout(to)});
+}catch(e){}});
+}catch(e){}})();
 </script>
 </body>
 </html>
