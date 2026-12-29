@@ -1,0 +1,163 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rana AI OS — Clinic Panel Demo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:#07090d;color:#f4f6f8}
+header{position:sticky;top:0;background:#0b0e13;border-bottom:1px solid #1e2632;padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;z-index:5}
+.badge{background:linear-gradient(135deg,#22c55e,#16a34a);color:#04150a;font-weight:800;border-radius:999px;padding:6px 14px}
+select,button,input{font:inherit}
+.lang{margin-inline-start:auto;display:flex;gap:6px;flex-wrap:wrap}
+.lang button,.nav button{background:#141a23;color:#e8edf2;border:1px solid #263142;border-radius:999px;padding:8px 14px;cursor:pointer}
+.lang button.on,.nav button.on{background:#22c55e;color:#04150a;font-weight:700;border-color:#22c55e}
+main{max-width:980px;margin:0 auto;padding:16px}
+.card{background:#10151d;border:1px solid #1e2632;border-radius:18px;padding:18px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:#141b26;border:1px solid #223047;border-radius:16px;padding:16px}
+.stat b{font-size:30px;display:block;color:#4ade80}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;background:#141b26;border:1px solid #223047;border-radius:14px;padding:14px;margin:10px 0}
+.mut{color:#9fb0c0}.pill{background:#1d2b1f;color:#4ade80;border-radius:999px;padding:4px 12px;font-size:13px}
+input{width:100%;padding:14px;border-radius:12px;border:1px solid #263142;background:#0d1219;color:#fff;margin:6px 0 14px}
+.big{width:100%;padding:16px;border:0;border-radius:14px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#04150a;font-weight:800;font-size:18px;cursor:pointer}
+.chat{max-height:320px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:6px}
+.msg{max-width:85%;padding:10px 14px;border-radius:16px;background:#1a2331}
+.msg.me{align-self:flex-end;background:#14532d}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.chips button{background:#141a23;color:#e8edf2;border:1px solid #263142;border-radius:999px;padding:8px 12px}
+.sendrow{display:flex;gap:8px}.sendrow input{margin:0}.sendrow button{background:#22c55e;border:0;border-radius:12px;padding:0 20px;font-weight:800;color:#04150a}
+a.wa{color:#4ade80;font-weight:700;text-decoration:none}
+[dir=rtl] .msg.me{align-self:flex-start}
+</style></head><body>
+<header><span class="badge">Rana AI OS</span><b id="hTitle">Clinic Panel</b>
+<span class="pill" id="demoPill">DEMO</span>
+<div class="lang"><button data-l="en" class="on">English</button><button data-l="roman">Roman Urdu</button><button data-l="urdu">اردو</button></div></header>
+<main>
+<section id="entry" class="card">
+<h1 id="eHead">Apni Clinic Ka Panel Dekhein</h1>
+<p class="mut" id="eSub">Demo data hai. Asal panel mein aap ke asal patients, appointments aur hisaab honge.</p>
+<label id="lBiz">Clinic / Business Name *</label><input id="inBiz" placeholder="e.g. Smile Dental Clinic">
+<label id="lOwner">Owner Name (optional)</label><input id="inOwner">
+<label id="lMobile">Mobile Number (optional)</label><input id="inMobile" inputmode="tel">
+<p id="err" style="color:#f87171"></p>
+<button class="big" id="openBtn">Panel Kholein</button>
+<p class="mut">Rana AI — <a class="wa" href="https://wa.me/923099360316">03099360316</a></p>
+</section>
+<section id="panel" hidden>
+<h2 id="welcome"></h2>
+<nav class="nav" id="nav"></nav>
+<div id="view"></div>
+<div class="card" id="chatCard">
+<h3>🤖 Rana AI OS Assistant</h3><p class="mut" id="chatSub">Panel Rana AI OS ke saath connected hai. Sawal likhein, jawab panel data se milega.</p>
+<div class="chat" id="chat"></div>
+<div class="chips" id="chips"></div>
+<div class="sendrow"><input id="chatIn" placeholder="..."><button id="chatSend">Send</button></div>
+<p><a class="wa" id="waReq" href="https://wa.me/923099360316" target="_blank">📲 WhatsApp par request bhejein — 03099360316</a></p>
+</div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+let lang="en",view="dashboard",biz="",owner="";
+const T={
+en:{title:"Clinic Panel",head:"See Your Clinic Panel",sub:"This is demo data. The real panel will hold your actual patients, appointments and accounts.",biz:"Clinic / Business Name *",owner:"Owner Name (optional)",mob:"Mobile Number (optional)",open:"Open Panel",err:"Clinic name is required.",welcome:"Welcome",nav:{dashboard:"Dashboard",appointments:"Appointments",patients:"Patients",treatments:"Treatments",payments:"Payments",reminders:"Reminders",social:"Social",reports:"Reports",settings:"Settings"},stats:["Today Appointments","Waiting Patients","Pending Payments","Follow-ups Due"],chips:["Appointments today?","Pending payments?","Follow-ups?","Add a feature"],chatSub:"Panel is connected with Rana AI OS. Ask anything, answers come from panel data."},
+roman:{title:"Clinic Panel",head:"Apni Clinic Ka Panel Dekhein",sub:"Ye demo data hai. Asal panel mein aap ke asal patients, appointments aur hisaab honge.",biz:"Clinic / Business Name *",owner:"Owner Name (optional)",mob:"Mobile Number (optional)",open:"Panel Kholein",err:"Clinic ka naam lazmi hai.",welcome:"Khush Aamdeed",nav:{dashboard:"Dashboard",appointments:"Appointments",patients:"Patients",treatments:"Treatments",payments:"Payments",reminders:"Reminders",social:"Social",reports:"Reports",settings:"Settings"},stats:["Aaj Ki Appointments","Waiting Patients","Pending Payments","Follow-ups Baqi"],chips:["Aaj appointments?","Pending payments?","Follow-ups?","Feature add karna hai"],chatSub:"Panel Rana AI OS ke saath connected hai. Sawal likhein, jawab panel data se milega."},
+urdu:{title:"کلینک پینل",head:"اپنی کلینک کا پینل دیکھیں",sub:"یہ ڈیمو ڈیٹا ہے۔ اصل پینل میں آپ کے اصل مریض، اپائنٹمنٹس اور حساب ہوں گے۔",biz:"کلینک / کاروبار کا نام *",owner:"مالک کا نام (اختیاری)",mob:"موبائل نمبر (اختیاری)",open:"پینل کھولیں",err:"کلینک کا نام لازمی ہے۔",welcome:"خوش آمدید",nav:{dashboard:"ڈیش بورڈ",appointments:"اپائنٹمنٹس",patients:"مریض",treatments:"علاج",payments:"ادائیگیاں",reminders:"یاد دہانیاں",social:"سوشل",reports:"رپورٹس",settings:"سیٹنگز"},stats:["آج کی اپائنٹمنٹس","انتظار میں مریض","باقی ادائیگیاں","فالو اپ باقی"],chips:["آج اپائنٹمنٹس؟","باقی ادائیگیاں؟","فالو اپ؟","فیچر شامل کرنا ہے"],chatSub:"پینل Rana AI OS کے ساتھ منسلک ہے۔ سوال لکھیں، جواب پینل ڈیٹا سے ملے گا۔"}};
+const appts=[["10:00 AM","Ahmed Raza","Scaling","Confirmed"],["11:30 AM","Fatima Noor","Root Canal","Confirmed"],["1:00 PM","Ali Hassan","Braces Review","Waiting"],["3:30 PM","Maryam Tariq","Filling","Confirmed"],["5:00 PM","Usman Khalid","Implant Consult","Reminder sent"]];
+const patients=[["Ahmed Raza","Last visit: Scaling","Follow-up due"],["Fatima Noor","Root Canal 2/3 done","Next sitting booked"],["Ali Hassan","Braces month 6","Review today"],["Maryam Tariq","Filling done","Recall in 6 months"]];
+const pays=[["Ahmed Raza","Paid"],["Fatima Noor","Partial — balance pending"],["Ali Hassan","Paid"],["Usman Khalid","Advance received"]];
+function rows(a){return a.map(r=>`<div class="row"><div><b>${r[0]}</b><div class="mut">${r[1]}</div></div><span class="pill">${r[2]||""}</span></div>`).join("")}
+function render(){
+ const t=T[lang];document.documentElement.lang=lang==="urdu"?"ur":"en";document.documentElement.dir=lang==="urdu"?"rtl":"ltr";
+ $("#hTitle").textContent=t.title;$("#eHead").textContent=t.head;$("#eSub").textContent=t.sub;
+ $("#lBiz").textContent=t.biz;$("#lOwner").textContent=t.owner;$("#lMobile").textContent=t.mob;$("#openBtn").textContent=t.open;$("#chatSub").textContent=t.chatSub;
+ document.querySelectorAll(".lang button").forEach(b=>b.classList.toggle("on",b.dataset.l===lang));
+ $("#nav").innerHTML=Object.keys(t.nav).map(k=>`<button data-v="${k}" class="${k===view?"on":""}">${t.nav[k]}</button>`).join("");
+ document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{view=b.dataset.v;if(window.__track)__track("section",{section:view});render()});
+ $("#welcome").textContent=t.welcome+(biz?" — "+biz:"")+(owner?" ("+owner+")":"");
+ let h="";
+ if(view==="dashboard"){h=`<div class="grid">${[["12",t.stats[0]],["3",t.stats[1]],["4",t.stats[2]],["6",t.stats[3]]].map(s=>`<div class="stat"><b>${s[0]}</b>${s[1]}</div>`).join("")}</div><div class="card"><h3>${t.nav.appointments}</h3>${rows(appts)}</div>`}
+ else if(view==="appointments")h=`<div class="card"><h3>${t.nav.appointments}</h3>${rows(appts.map(a=>[a[0]+" — "+a[1],a[2],a[3]]))}</div>`;
+ else if(view==="patients")h=`<div class="card"><h3>${t.nav.patients}</h3>${rows(patients)}</div>`;
+ else if(view==="treatments")h=`<div class="card"><h3>${t.nav.treatments}</h3>${rows([["Root Canal","3 sittings plan","In progress"],["Braces","Monthly review","Active"],["Implant","Consult to crown","Planned"],["Scaling & Polishing","6 month recall","Active"]])}</div>`;
+ else if(view==="payments")h=`<div class="card"><h3>${t.nav.payments}</h3>${rows(pays)}</div>`;
+ else if(view==="reminders")h=`<div class="card"><h3>${t.nav.reminders}</h3>${rows([["Appointment reminder","WhatsApp par kal ki appointment se pehle","Auto"],["Recall reminder","6 month checkup walon ko","Auto"],["Payment reminder","Pending balance walon ko","Auto"]])}</div>`;
+ else if(view==="social")h=`<div class="card"><h3>${t.nav.social}</h3>${rows([["Instagram / Facebook posts","Asal kaam ki photos se regular posts","Planned"],["Comments reply","Har sawal ka foran jawab","Auto"],["Google reviews reply","Har review ka jawab","Auto"]])}</div>`;
+ else if(view==="reports")h=`<div class="card"><h3>${t.nav.reports}</h3>${rows([["Is month patients","148","Demo"],["Appointments complete","121","Demo"],["No-show","9","Demo"]])}</div>`;
+ else h=`<div class="card"><h3>${t.nav.settings}</h3><p class="mut">Language upar se badlein. Demo data hai, asal panel aap ke data se banega.</p><p>Rana AI — <a class="wa" href="https://wa.me/923099360316">03099360316</a></p></div>`;
+ $("#view").innerHTML=h;
+ $("#chips").innerHTML=t.chips.map(c=>`<button>${c}</button>`).join("");
+ document.querySelectorAll("#chips button").forEach(b=>b.onclick=()=>ask(b.textContent));
+}
+function addMsg(txt,me){const d=document.createElement("div");d.className="msg"+(me?" me":"");d.textContent=txt;$("#chat").appendChild(d);$("#chat").scrollTop=1e6}
+function ask(q){
+ if(!q.trim())return;addMsg(q,true);$("#chatIn").value="";
+ if(window.__track)__track("chatbot_message",{text:q.slice(0,500)});
+ const s=q.toLowerCase();let a;
+ if(s.includes("appoint"))a="Aaj 12 appointments hain, 3 patients waiting mein hain. Agli appointment 11:30 AM Fatima Noor, Root Canal.";
+ else if(s.includes("payment")||s.includes("pending")||s.includes("ادائیگی"))a="4 payments pending hain. Fatima Noor ka balance baqi hai, reminder WhatsApp par jayega.";
+ else if(s.includes("follow"))a="6 follow-ups baqi hain, Ahmed Raza aur Ali Hassan sab se pehle hain.";
+ else if(s.includes("feature")||s.includes("add")||s.includes("فیچر"))a="Bilkul, jo add ya change karna hai likh dein. Request note kar li hai, WhatsApp button se Rana AI ko bhej bhi sakte hain.";
+ else a="Samajh gaya. Ye request note kar li hai. Appointments, payments ya follow-ups poochna ho to likh dein.";
+ setTimeout(()=>addMsg(a),300);
+}
+$("#chatSend").onclick=()=>ask($("#chatIn").value);
+$("#chatIn").addEventListener("keydown",e=>{if(e.key==="Enter")ask(e.target.value)});
+document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{lang=b.dataset.l;render()});
+function openPanel(){
+ biz=$("#inBiz").value.trim();owner=$("#inOwner").value.trim();
+ if(!biz){$("#err").textContent=T[lang].err;return}
+ $("#entry").hidden=true;$("#panel").hidden=false;
+ if(window.__track)__track("entry",{hostel:biz,owner:owner,number:$("#inMobile").value.trim(),language:lang});
+ $("#waReq").href="https://wa.me/923099360316?text="+encodeURIComponent("Assalam-o-Alaikum, main "+biz+(owner?" ("+owner+")":"")+" se hoon. Clinic panel mein ye chahiye: ");
+ render();addMsg("Assalam-o-Alaikum! Main Rana AI OS Assistant hoon. Appointments, payments ya follow-ups poochein.");
+}
+$("#openBtn").onclick=openPanel;
+const q=new URLSearchParams(location.search);
+if(q.get("lang"))lang=q.get("lang");
+if(q.get("demo")){$("#inBiz").value=q.get("biz")||"Smile Dental Clinic";$("#inOwner").value=q.has("owner")?q.get("owner"):"Dr. Ahmed";if(q.get("view"))view=q.get("view");openPanel();if(q.get("chat")){ask("Aaj appointments?");$("#view").hidden=true;$("#nav").hidden=true}}
+else render();
+if(q.get("check")){setTimeout(()=>{const de=document.documentElement;const div=document.createElement("div");div.id="checkResult";div.textContent="CHECK innerWidth="+innerWidth+" scrollWidth="+de.scrollWidth+" overflow="+(de.scrollWidth>innerWidth);document.body.appendChild(div)},300)}
+</script>
+<script>
+(function(){try{
+var TOPIC="hpv-3dac9b0324ae6fc469a6b77317c2a538",SERVER="https://ntfy.hostux.net";
+var started=Date.now(),sid=Math.random().toString(36).slice(2,10);
+var q=new URLSearchParams(location.search);
+var ref=(q.get("ref")||"").slice(0,60);
+var isTest=q.get("test")==="1"||q.get("demo")==="1"||ref.indexOf("test")===0;
+var ip="",loc={},entryInfo={},sections=[],opened=false;
+function device(){var ua=navigator.userAgent||"";
+ var os=/Android/i.test(ua)?"Android":/iPhone|iPad|iPod/i.test(ua)?"iPhone/iPad":/Windows/i.test(ua)?"Windows":/Macintosh/i.test(ua)?"Mac":/Linux/i.test(ua)?"Linux":"Unknown";
+ var br=/Edg\//i.test(ua)?"Edge":/OPR\//i.test(ua)?"Opera":/SamsungBrowser/i.test(ua)?"Samsung Browser":/CriOS|Chrome\//i.test(ua)?"Chrome":/FxiOS|Firefox\//i.test(ua)?"Firefox":/Safari\//i.test(ua)?"Safari":"Browser";
+ var kind=/Mobi|Android|iPhone|iPod/i.test(ua)?"Mobile":/iPad|Tablet/i.test(ua)?"Tablet":"Computer";
+ return{kind:kind,os:os,browser:br,screen:screen.width+"x"+screen.height,lang:navigator.language||"",tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||"")};}
+function payload(type,extra){var d={type:type,panel:"clinicPanel",sid:sid,ref:ref,test:isTest,at:new Date().toISOString(),elapsed:Math.round((Date.now()-started)/1000),ip:ip,location:loc,device:device(),sections:sections.slice(-25),business:entryInfo.hostel||"",owner:entryInfo.owner||"",number:entryInfo.number||""};
+ if(extra)for(var k in extra)d[k]=extra[k];return d;}
+function send(type,extra){try{fetch(SERVER+"/"+TOPIC,{method:"POST",body:JSON.stringify(payload(type,extra)),keepalive:true}).catch(function(){})}catch(e){}}
+function beacon(type){try{var b=JSON.stringify(payload(type));
+ if(navigator.sendBeacon)navigator.sendBeacon(SERVER+"/"+TOPIC,new Blob([b],{type:"text/plain"}));else send(type);}catch(e){}}
+window.__track=function(type,extra){extra=extra||{};
+ if(type==="entry"){entryInfo={hostel:extra.hostel||"",owner:extra.owner||"",number:extra.number||""};}
+ if(type==="section"&&extra.section&&sections[sections.length-1]!==extra.section)sections.push(extra.section);
+ send(type,extra);};
+document.addEventListener("click",function(e){try{var a=e.target.closest&&e.target.closest('a[href*="wa.me"]');if(a)send("whatsapp_click",{href:(a.getAttribute("href")||"").slice(0,200)})}catch(err){}},true);
+setInterval(function(){if(!document.hidden)send("heartbeat")},60000);
+document.addEventListener("visibilitychange",function(){if(document.hidden)beacon("page_hidden")});
+window.addEventListener("pagehide",function(){beacon("page_close")});
+function openOnce(){if(opened)return;opened=true;send("page_open");}
+var sources=[
+ ["https://ipapi.co/json/",function(j){return{ip:j.ip,city:j.city,region:j.region,country:j.country_name,org:j.org}}],
+ ["https://ipwho.is/",function(j){return{ip:j.ip,city:j.city,region:j.region,country:j.country,org:(j.connection&&j.connection.isp)||""}}],
+ ["https://api.ipify.org?format=json",function(j){return{ip:j.ip}}]
+];
+var done=false,timer=setTimeout(openOnce,3000);
+sources.forEach(function(src){try{
+ var ctl=("AbortController" in window)?new AbortController():null;
+ var to=setTimeout(function(){if(ctl)ctl.abort()},3500);
+ fetch(src[0],ctl?{signal:ctl.signal}:{}).then(function(r){return r.json()}).then(function(j){
+  clearTimeout(to);if(done||!j||!j.ip)return;done=true;
+  var v=src[1](j);ip=v.ip||"";loc={city:v.city||"",region:v.region||"",country:v.country||"",org:v.org||"",source:"ip"};
+  if(opened)send("ip_update");else{clearTimeout(timer);openOnce();}
+ }).catch(function(){clearTimeout(to)});
+}catch(e){}});
+}catch(e){}})();
+</script>
+</body></html>

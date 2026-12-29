@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rana AI OS — Property Panel Demo</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#07090c;--card:#12161d;--card2:#171d27;--line:#242e3d;--txt:#f4f7fa;--mut:#9fb0c3;--grn:#22c55e;--grn2:#16a34a;--gold:#f5c451;--red:#f87171;--blue:#60a5fa}
+body{background:radial-gradient(900px 500px at 80% -10%,#123524 0,transparent 60%),var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Nastaliq Urdu",sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+.badge{display:inline-block;background:linear-gradient(135deg,var(--grn),var(--grn2));color:#04150a;font-weight:800;padding:6px 14px;border-radius:999px;font-size:14px;letter-spacing:.4px}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+h1{font-size:30px;line-height:1.25;margin:12px 0 6px}
+h2{font-size:21px;margin-bottom:10px}
+h3{font-size:17px;margin-bottom:6px}
+p{color:var(--mut);line-height:1.55}
+label{display:block;font-weight:700;margin:14px 0 6px}
+input,select,textarea{width:100%;background:#0b0f16;border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:13px 14px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--grn)}
+.btn{display:inline-block;border:0;cursor:pointer;background:linear-gradient(135deg,var(--grn),var(--grn2));color:#04150a;font-weight:800;padding:13px 20px;border-radius:12px;text-decoration:none;text-align:center}
+.btn.ghost{background:#0b0f16;color:var(--txt);border:1px solid var(--line)}
+.btn.small{padding:9px 14px;font-size:14px}
+.btn.full{width:100%;margin-top:18px;font-size:17px}
+.err{color:var(--red);font-weight:700;margin-top:10px;display:none}
+.entry{max-width:520px;margin:6vh auto}
+.langrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.langrow button{flex:1;min-width:120px;background:#0b0f16;color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:11px;cursor:pointer;font-weight:700}
+.langrow button.on{border-color:var(--grn);color:var(--grn)}
+header.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:6px 0 2px}
+header.top .who{font-size:20px;font-weight:800}
+header.top select{width:auto;padding:9px 12px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+nav button{background:#0b0f16;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:10px 16px;cursor:pointer;font-weight:700}
+nav button.on{background:linear-gradient(135deg,var(--grn),var(--grn2));color:#04150a;border-color:transparent}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:#0b0f16;border:1px solid var(--line);border-radius:16px;padding:16px}
+.stat b{font-size:30px;display:block;color:var(--grn)}
+.stat span{color:var(--mut);font-size:14px}
+.item{background:#0b0f16;border:1px solid var(--line);border-radius:16px;padding:16px;margin:10px 0}
+.item .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+.pill{display:inline-block;padding:4px 11px;border-radius:999px;font-size:13px;font-weight:800;background:#123524;color:#4ade80}
+.pill.gold{background:#3a2d08;color:var(--gold)} .pill.red{background:#3a1010;color:var(--red)} .pill.blue{background:#0f2748;color:var(--blue)}
+.mut{color:var(--mut);font-size:14px;line-height:1.55}
+.demo-note{border:1px dashed var(--gold);color:#fde68a;border-radius:14px;padding:12px 14px;margin:14px 0;line-height:1.55;background:rgba(245,196,81,.06)}
+.prob{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.prob .item{margin:0}
+.prob .p{color:var(--red);font-weight:800}.prob .s{color:#4ade80;font-weight:800}
+.chatlog{height:280px;overflow-y:auto;background:#0b0f16;border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:11px 14px;border-radius:16px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.msg.bot{background:#16202e;align-self:flex-start;border-bottom-left-radius:4px}
+.msg.me{background:linear-gradient(135deg,var(--grn),var(--grn2));color:#04150a;font-weight:600;align-self:flex-end;border-bottom-right-radius:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chips button{background:#0b0f16;border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:700}
+.chatrow{display:flex;gap:8px}.chatrow input{flex:1}
+footer{color:var(--mut);text-align:center;padding:26px 10px;line-height:1.7}
+.hidden{display:none!important}
+[dir=rtl] .msg.me{align-self:flex-start}[dir=rtl] .msg.bot{align-self:flex-end}
+@media(max-width:480px){h1{font-size:25px}.wrap{padding:12px}.stat b{font-size:25px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ENTRY -->
+<section id="entry" class="entry">
+  <div class="card">
+    <span class="badge">RANA AI OS</span>
+    <h1 data-i="entryTitle">Property Panel Demo</h1>
+    <p data-i="entrySub">Properties, leads, visits aur follow-ups — sab ek screen par.</p>
+    <div class="langrow" id="entryLang">
+      <button data-lang="en">English</button>
+      <button data-lang="roman">Pakistani Roman Urdu</button>
+      <button data-lang="ur">پاکستانی اردو</button>
+    </div>
+    <label for="bizName" data-i="bizName">Business Name *</label>
+    <input id="bizName" autocomplete="organization" placeholder="e.g. City Estate">
+    <label for="ownerName" data-i="ownerName">Owner Name (Optional)</label>
+    <input id="ownerName" autocomplete="name">
+    <label for="mobile" data-i="mobile">Mobile Number (Optional)</label>
+    <input id="mobile" inputmode="tel" autocomplete="tel">
+    <div class="err" id="entryErr"></div>
+    <button class="btn full" id="openBtn" data-i="openPanel">Open Panel</button>
+    <p class="mut" style="margin-top:14px" data-i="noPass">No password needed for this demo.</p>
+  </div>
+  <footer>Rana AI OS<br>WhatsApp: 03099360316</footer>
+</section>
+
+<!-- PANEL -->
+<section id="panel" class="hidden">
+  <header class="top">
+    <div>
+      <span class="badge">RANA AI OS</span>
+      <div class="who" id="whoName"></div>
+      <div class="mut" id="whoSub"></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <select id="langSel" aria-label="Language">
+        <option value="en">English</option>
+        <option value="roman">Pakistani Roman Urdu</option>
+        <option value="ur">پاکستانی اردو</option>
+      </select>
+      <a class="btn small" id="waTop" target="_blank" rel="noopener" href="https://wa.me/923099360316">WhatsApp 03099360316</a>
+    </div>
+  </header>
+
+  <nav id="nav"></nav>
+  <div class="demo-note" data-i="demoNote"></div>
+  <main id="view"></main>
+
+  <!-- CHATBOT -->
+  <section class="card" id="chatCard">
+    <h2>🤖 <span data-i="assistant">Rana AI OS Assistant</span></h2>
+    <p data-i="assistantSub">Ye panel Rana AI OS ke saath connected hai. Leads, visits ya properties poochain, ya batayein kya add/change karna hai.</p>
+    <div class="chips" id="quickChips"></div>
+    <div class="chatlog" id="chatLog"></div>
+    <div class="chatrow" style="margin-top:12px">
+      <input id="chatInput" data-i-ph="chatPh" placeholder="Type your message...">
+      <button class="btn" id="chatSend" data-i="send">Send</button>
+    </div>
+    <button class="btn ghost full" id="chatWa" data-i="sendReq">Send Request on WhatsApp</button>
+  </section>
+
+  <footer>Rana AI OS — <span data-i="connected">connected panel</span><br>WhatsApp: 03099360316</footer>
+</section>
+</div>
+
+<script>
+"use strict";
+/* Tracking: secret-safe. Events are recorded locally in this browser.
+   No secret, key or private address is stored in this file.
+   An alert endpoint can be connected at publish time by setting
+   window.RANA_TRACKING_ENDPOINT before this script runs. */
+window.RANA_TRACKING_ENDPOINT = window.RANA_TRACKING_ENDPOINT || "";
+const qs = new URLSearchParams(location.search);
+const TEST = qs.get("demo")==="1" || qs.get("test")==="1";
+const sessionId = Math.random().toString(36).slice(2,10);
+const t0 = Date.now();
+function track(type, extra){
+  const ev = Object.assign({type, session:sessionId, test:TEST, at:new Date().toISOString(),
+    elapsedSec:Math.round((Date.now()-t0)/1000),
+    device:/Mobi|Android/i.test(navigator.userAgent)?"mobile":"computer",
+    screen:screen.width+"x"+screen.height, lang:state.lang,
+    business:state.biz||"", owner:state.owner||"", mobile:state.mobile||""}, extra||{});
+  try{
+    const log = JSON.parse(localStorage.getItem("ranaPropertyTracking")||"[]");
+    log.push(ev); localStorage.setItem("ranaPropertyTracking", JSON.stringify(log.slice(-300)));
+  }catch(e){}
+  if(window.RANA_TRACKING_ENDPOINT && !TEST){
+    try{ navigator.sendBeacon(window.RANA_TRACKING_ENDPOINT, JSON.stringify(ev)); }catch(e){}
+  }
+}
+
+const I = {
+en:{entryTitle:"Property Panel Demo",entrySub:"Properties, leads, visits and follow-ups — all on one screen.",bizName:"Business Name *",ownerName:"Owner Name (Optional)",mobile:"Mobile Number (Optional)",openPanel:"Open Panel",noPass:"No password needed for this demo.",needBiz:"Please write your Business Name.",demoNote:"This is a demo with sample data. Your real panel will contain your own properties, leads, visits and deals.",assistant:"Rana AI OS Assistant",assistantSub:"This panel is connected with Rana AI OS. Ask about leads, visits or properties, or tell us what to add or change.",chatPh:"Type your message...",send:"Send",sendReq:"Send Request on WhatsApp",connected:"connected panel",
+nav:{dashboard:"Dashboard",properties:"Properties",leads:"Leads",visits:"Visits",followups:"Follow-ups",social:"Social Posts",deals:"Deals",reports:"Reports",settings:"Settings"},
+stats:{properties:"Properties",leads:"Active Leads",visits:"Visits Booked",followups:"Follow-ups Due",deals:"Deals Done",posts:"Posts Planned"},
+probTitle:"Problem first, then solution",add:"Add",done:"Mark Done",wa:"WhatsApp",print:"Print / PDF",reset:"Reset Demo Data",save:"Save",tracking:"Activity tracking is ON in this panel.",welcome:"Welcome",hello:"Assalam-o-Alaikum! I am the Rana AI OS Assistant. Ask me about leads, visits, properties or social posts — or tell me what you want added or changed in this panel."},
+roman:{entryTitle:"Property Panel Demo",entrySub:"Properties, leads, visits aur follow-ups — sab ek screen par.",bizName:"Business Name *",ownerName:"Owner Name (Optional)",mobile:"Mobile Number (Optional)",openPanel:"Panel Kholein",noPass:"Is demo ke liye password nahi chahiye.",needBiz:"Baraye meharbani Business Name likhein.",demoNote:"Ye demo hai, is mein sample data hai. Aap ke asal panel mein aap ki apni properties, leads, visits aur deals hongi.",assistant:"Rana AI OS Assistant",assistantSub:"Ye panel Rana AI OS ke saath connected hai. Leads, visits ya properties poochain, ya batayein kya add/change karna hai.",chatPh:"Apna message likhein...",send:"Bhejein",sendReq:"Request WhatsApp Par Bhejein",connected:"connected panel",
+nav:{dashboard:"Dashboard",properties:"Properties",leads:"Leads",visits:"Visits",followups:"Follow-ups",social:"Social Posts",deals:"Deals",reports:"Reports",settings:"Settings"},
+stats:{properties:"Properties",leads:"Active Leads",visits:"Visits Booked",followups:"Follow-ups Due",deals:"Deals Done",posts:"Posts Planned"},
+probTitle:"Pehle problem, phir solution",add:"Add Karein",done:"Done Karein",wa:"WhatsApp",print:"Print / PDF",reset:"Demo Data Reset",save:"Save",tracking:"Is panel mein activity tracking ON hai.",welcome:"Khush Aamdeed",hello:"Assalam-o-Alaikum! Main Rana AI OS Assistant hoon. Leads, visits, properties ya social posts poochain — ya batayein panel mein kya add ya change karna hai."},
+ur:{entryTitle:"پراپرٹی پینل ڈیمو",entrySub:"پراپرٹیز، لیڈز، وزٹس اور فالو اپس — سب ایک اسکرین پر۔",bizName:"کاروبار کا نام *",ownerName:"مالک کا نام (اختیاری)",mobile:"موبائل نمبر (اختیاری)",openPanel:"پینل کھولیں",noPass:"اس ڈیمو کے لیے پاس ورڈ نہیں چاہیے۔",needBiz:"براہ کرم کاروبار کا نام لکھیں۔",demoNote:"یہ ڈیمو ہے، اس میں نمونہ ڈیٹا ہے۔ آپ کے اصل پینل میں آپ کی اپنی پراپرٹیز، لیڈز، وزٹس اور ڈیلز ہوں گی۔",assistant:"Rana AI OS Assistant",assistantSub:"یہ پینل Rana AI OS کے ساتھ منسلک ہے۔ لیڈز، وزٹس یا پراپرٹیز پوچھیں، یا بتائیں کیا شامل یا تبدیل کرنا ہے۔",chatPh:"اپنا پیغام لکھیں...",send:"بھیجیں",sendReq:"درخواست واٹس ایپ پر بھیجیں",connected:"منسلک پینل",
+nav:{dashboard:"ڈیش بورڈ",properties:"پراپرٹیز",leads:"لیڈز",visits:"وزٹس",followups:"فالو اپس",social:"سوشل پوسٹس",deals:"ڈیلز",reports:"رپورٹس",settings:"سیٹنگز"},
+stats:{properties:"پراپرٹیز",leads:"فعال لیڈز",visits:"بک شدہ وزٹس",followups:"باقی فالو اپس",deals:"مکمل ڈیلز",posts:"منصوبہ بند پوسٹس"},
+probTitle:"پہلے مسئلہ، پھر حل",add:"شامل کریں",done:"مکمل کریں",wa:"واٹس ایپ",print:"پرنٹ / پی ڈی ایف",reset:"ڈیمو ڈیٹا ری سیٹ",save:"محفوظ کریں",tracking:"اس پینل میں سرگرمی ٹریکنگ آن ہے۔",welcome:"خوش آمدید",hello:"السلام علیکم! میں Rana AI OS Assistant ہوں۔ لیڈز، وزٹس، پراپرٹیز یا سوشل پوسٹس پوچھیں — یا بتائیں پینل میں کیا شامل یا تبدیل کرنا ہے۔"}
+};
+const PROBLEMS = [
+["Lead aati hai, follow-up bhool jata hai","Har lead ka follow-up reminder panel khud dikhata hai."],
+["Followers hazaron, post par likes 1-6","Asal property ki regular video/post sahi buyer tak pohanchti hai."],
+["Site visit par buyer aata hi nahi","Visit se pehle WhatsApp reminder, no-show kam."],
+["Purani/duplicate listing se aitmaad kharab","Har property ek jagah, purani listing foran nazar aati hai."]];
+const SEED = {
+properties:[["5 Marla House — DHA Phase 6","House","Available"],["10 Marla Plot — Bahria Town","Plot","Available"],["3 Bed Flat — Gulberg","Flat","Visit Booked"],["1 Kanal House — Model Town","House","Available"],["2 Bed Flat — Johar Town","Flat","Under Offer"]],
+leads:[["Ahmed Raza","5 Marla DHA","Hot"],["Fatima Khan","Flat Gulberg","New"],["Usman Tariq","Plot Bahria","Follow-up"],["Bilal Ahmed","House Model Town","Visit Done"],["Ayesha Malik","Flat Johar Town","New"]],
+visits:[["Ahmed Raza","5 Marla House DHA 6","Today 4:00 PM"],["Fatima Khan","3 Bed Flat Gulberg","Tomorrow 11:00 AM"],["Bilal Ahmed","1 Kanal House Model Town","Done"]],
+followups:[["Usman Tariq","Plot ki video bhejni hai","Due today"],["Ayesha Malik","Budget confirm karna hai","Due today"],["Ahmed Raza","Visit ke baad raaye leni hai","Tomorrow"]],
+social:[["5 Marla DHA walkthrough video","Facebook + TikTok","Planned"],["Gulberg flat photos post","Instagram","Planned"],["Bahria plot location reel","YouTube + Facebook","Draft"]],
+deals:[["5 Marla House — Johar Town","Completed"],["3 Bed Flat — Wapda Town","Completed"],["10 Marla Plot — LDA Avenue","In Progress"]]};
+let state = {lang:qs.get("lang")||localStorage.getItem("ranaPropertyLang")||"en", biz:"", owner:"", mobile:"", view:qs.get("view")||"dashboard", data:null, requests:[]};
+try{ state.data = JSON.parse(localStorage.getItem("ranaPropertyData")||"null"); }catch(e){}
+if(!state.data) state.data = JSON.parse(JSON.stringify(SEED));
+const $ = s=>document.querySelector(s);
+const t = ()=>I[state.lang]||I.en;
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function saveData(){ try{localStorage.setItem("ranaPropertyData",JSON.stringify(state.data))}catch(e){} }
+function applyLang(){
+  document.documentElement.lang = state.lang==="ur"?"ur":state.lang==="roman"?"ur":"en";
+  document.documentElement.dir = state.lang==="ur"?"rtl":"ltr";
+  document.querySelectorAll("[data-i]").forEach(el=>{const k=el.dataset.i; if(t()[k]) el.textContent=t()[k];});
+  document.querySelectorAll("[data-i-ph]").forEach(el=>{el.placeholder=t()[el.dataset.iPh]||""});
+  document.querySelectorAll("#entryLang button").forEach(b=>b.classList.toggle("on",b.dataset.lang===state.lang));
+  $("#langSel").value = state.lang;
+  try{localStorage.setItem("ranaPropertyLang",state.lang)}catch(e){}
+  renderNav(); renderView(); renderChips();
+}
+function setLang(l){ state.lang=l; applyLang(); track("language",{language:l}); }
+document.querySelectorAll("#entryLang button").forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+$("#langSel").onchange=e=>setLang(e.target.value);
+
+function openPanel(){
+  const biz=$("#bizName").value.trim();
+  if(!biz){ const e=$("#entryErr"); e.textContent=t().needBiz; e.style.display="block"; $("#bizName").focus(); return; }
+  state.biz=biz; state.owner=$("#ownerName").value.trim(); state.mobile=$("#mobile").value.trim();
+  showPanel(); track("entry",{business:biz,owner:state.owner,mobile:state.mobile});
+}
+function showPanel(){
+  $("#entry").classList.add("hidden"); $("#panel").classList.remove("hidden");
+  $("#whoName").textContent = state.biz;
+  $("#whoSub").textContent = t().welcome + (state.owner?(", "+state.owner):"") + " • Rana AI OS";
+  applyLang();
+  if(!$("#chatLog").children.length) botSay(t().hello);
+}
+$("#openBtn").onclick=openPanel;
+$("#bizName").addEventListener("keydown",e=>{if(e.key==="Enter")openPanel()});
+$("#waTop").addEventListener("click",()=>track("whatsapp_click",{where:"header"}));
+
+const VIEWS=["dashboard","properties","leads","visits","followups","social","deals","reports","settings"];
+function renderNav(){
+  $("#nav").innerHTML = VIEWS.map(v=>`<button data-v="${v}" class="${state.view===v?"on":""}">${esc(t().nav[v])}</button>`).join("");
+  document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{state.view=b.dataset.v;renderNav();renderView();track("section",{section:state.view});});
+}
+function pill(s){const c=/hot|due/i.test(s)?"red":/new|planned|progress|offer/i.test(s)?"gold":/done|completed|available/i.test(s)?"":"blue";return `<span class="pill ${c}">${esc(s)}</span>`}
+function items(list){return list.map((r,i)=>`<div class="item"><div class="row"><h3>${esc(r[0])}</h3>${pill(r[2]||"")}</div><p class="mut">${esc(r[1]||"")}</p></div>`).join("")}
+function addForm(id,ph1,ph2){return `<div class="card"><h2>${esc(t().add)}</h2><input id="${id}1" placeholder="${esc(ph1)}" style="margin-bottom:10px"><input id="${id}2" placeholder="${esc(ph2)}"><button class="btn full" onclick="addItem('${id}')">${esc(t().add)}</button></div>`}
+window.addItem=function(id){
+  const a=document.getElementById(id+"1").value.trim(), b=document.getElementById(id+"2").value.trim();
+  if(!a) return;
+  const map={prop:"properties",lead:"leads",visit:"visits",post:"social"};
+  state.data[map[id]].unshift([a,b||"—","New"]); saveData(); renderView(); track("add",{kind:id});
+};
+window.doneFollow=function(i){ state.data.followups.splice(i,1); saveData(); renderView(); track("followup_done",{}); };
+function renderView(){
+  const d=state.data, v=state.view; let h="";
+  if(v==="dashboard"){
+    h=`<div class="grid">
+      <div class="stat"><b>${d.properties.length}</b><span>${esc(t().stats.properties)}</span></div>
+      <div class="stat"><b>${d.leads.length}</b><span>${esc(t().stats.leads)}</span></div>
+      <div class="stat"><b>${d.visits.length}</b><span>${esc(t().stats.visits)}</span></div>
+      <div class="stat"><b>${d.followups.length}</b><span>${esc(t().stats.followups)}</span></div>
+      <div class="stat"><b>${d.deals.length}</b><span>${esc(t().stats.deals)}</span></div>
+      <div class="stat"><b>${d.social.length}</b><span>${esc(t().stats.posts)}</span></div></div>
+      <div class="card"><h2>${esc(t().probTitle)}</h2><div class="prob">
+      ${PROBLEMS.map(p=>`<div class="item"><p class="p">✖ ${esc(p[0])}</p><p class="s" style="margin-top:8px">✔ ${esc(p[1])}</p></div>`).join("")}
+      </div></div>
+      <div class="card"><h2>${esc(t().nav.followups)}</h2>${followHtml()}</div>`;
+  } else if(v==="properties"){ h=items(d.properties)+addForm("prop","Property name / area","Type e.g. House, Plot, Flat");
+  } else if(v==="leads"){ h=d.leads.map(r=>`<div class="item"><div class="row"><h3>${esc(r[0])}</h3>${pill(r[2])}</div><p class="mut">${esc(r[1])}</p><a class="btn small" style="margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/923099360316?text=${encodeURIComponent("Assalam-o-Alaikum "+r[0]+", aap ki property requirement ke baray mein baat karni thi.")}">${esc(t().wa)}</a></div>`).join("")+addForm("lead","Lead name","Requirement e.g. 5 Marla DHA");
+  } else if(v==="visits"){ h=items(d.visits)+addForm("visit","Buyer name","Property + time");
+  } else if(v==="followups"){ h=`<div class="card"><h2>${esc(t().nav.followups)}</h2>${followHtml()}</div>`;
+  } else if(v==="social"){ h=items(d.social)+addForm("post","Post / video idea","Platform e.g. Facebook, TikTok");
+  } else if(v==="deals"){ h=items(d.deals);
+  } else if(v==="reports"){
+    h=`<div class="card"><h2>${esc(t().nav.reports)} — ${esc(state.biz)}</h2>
+    <p class="mut">${esc(t().stats.properties)}: ${d.properties.length} • ${esc(t().stats.leads)}: ${d.leads.length} • ${esc(t().stats.visits)}: ${d.visits.length} • ${esc(t().stats.followups)}: ${d.followups.length} • ${esc(t().stats.deals)}: ${d.deals.length} • ${esc(t().stats.posts)}: ${d.social.length}</p>
+    <button class="btn full" onclick="window.print()">${esc(t().print)}</button></div>`;
+  } else if(v==="settings"){
+    h=`<div class="card"><h2>${esc(t().nav.settings)}</h2>
+    <label>${esc(t().bizName)}</label><input id="setBiz" value="${esc(state.biz)}">
+    <label>${esc(t().ownerName)}</label><input id="setOwner" value="${esc(state.owner)}">
+    <button class="btn full" onclick="saveSettings()">${esc(t().save)}</button>
+    <p class="mut" style="margin-top:14px">✔ ${esc(t().tracking)}</p>
+    <button class="btn ghost full" onclick="resetDemo()">${esc(t().reset)}</button></div>`;
+  }
+  $("#view").innerHTML=h;
+}
+function followHtml(){
+  if(!state.data.followups.length) return `<p class="mut">—</p>`;
+  return state.data.followups.map((r,i)=>`<div class="item"><div class="row"><h3>${esc(r[0])}</h3>${pill(r[2])}</div><p class="mut">${esc(r[1])}</p><button class="btn small" style="margin-top:10px" onclick="doneFollow(${i})">${esc(t().done)}</button></div>`).join("");
+}
+window.saveSettings=function(){ state.biz=$("#setBiz").value.trim()||state.biz; state.owner=$("#setOwner").value.trim(); showPanel(); };
+window.resetDemo=function(){ state.data=JSON.parse(JSON.stringify(SEED)); saveData(); renderView(); };
+
+/* Chatbot */
+function botSay(text){ const d=document.createElement("div"); d.className="msg bot"; d.textContent=text; $("#chatLog").appendChild(d); $("#chatLog").scrollTop=$("#chatLog").scrollHeight; }
+function meSay(text){ const d=document.createElement("div"); d.className="msg me"; d.textContent=text; $("#chatLog").appendChild(d); $("#chatLog").scrollTop=$("#chatLog").scrollHeight; }
+function renderChips(){
+  const chips = state.lang==="en"?["Leads?","Visits?","Properties?","Social posts?"]:["Leads?","Visits?","Properties?","Social posts?"];
+  $("#quickChips").innerHTML=chips.map(c=>`<button>${esc(c)}</button>`).join("");
+  document.querySelectorAll("#quickChips button").forEach(b=>b.onclick=()=>ask(b.textContent));
+}
+function ask(q){
+  q=(q||"").trim(); if(!q) return; meSay(q); track("chatbot_message",{text:q.slice(0,500)});
+  const s=q.toLowerCase(), d=state.data; let a;
+  if(/lead|buyer|customer/.test(s)) a=`Active leads ${d.leads.length} hain: `+d.leads.map(r=>r[0]+" ("+r[1]+", "+r[2]+")").join("; ")+". Follow-up due: "+d.followups.length+".";
+  else if(/visit/.test(s)) a=`Visits ${d.visits.length} book hain: `+d.visits.map(r=>r[0]+" — "+r[1]+" ("+r[2]+")").join("; ")+".";
+  else if(/propert|house|plot|flat|ghar/.test(s)) a=`Properties ${d.properties.length} hain: `+d.properties.map(r=>r[0]+" ("+r[2]+")").join("; ")+".";
+  else if(/social|post|video|facebook|instagram|tiktok|youtube/.test(s)) a=`Social posts ${d.social.length} planned hain: `+d.social.map(r=>r[0]+" — "+r[1]).join("; ")+". Rana AI OS asal property photos se regular posts/videos bana kar comments ka reply bhi dega.";
+  else if(/follow/.test(s)) a=`Follow-ups due ${d.followups.length} hain: `+d.followups.map(r=>r[0]+" — "+r[1]).join("; ")+".";
+  else if(/deal/.test(s)) a=`Deals ${d.deals.length} record mein hain: `+d.deals.map(r=>r[0]+" ("+r[1]+")").join("; ")+".";
+  else { state.requests.push(q); a="Note kar liya hai: \""+q+"\". Ye request Rana AI OS ko WhatsApp par bhejne ke liye neeche wala button dabayein, final setup mein ye add/change kar diya jayega."; }
+  setTimeout(()=>botSay(a),250);
+}
+$("#chatSend").onclick=()=>{ask($("#chatInput").value);$("#chatInput").value="";};
+$("#chatInput").addEventListener("keydown",e=>{if(e.key==="Enter"){ask(e.target.value);e.target.value="";}});
+$("#chatWa").onclick=()=>{
+  track("whatsapp_click",{where:"chatbot"});
+  const txt="Assalam-o-Alaikum, main "+state.biz+(state.owner?(" ("+state.owner+")"):"")+" se hoon. Property panel mein ye chahiye: "+(state.requests.join("; ")||"demo ki maloomat chahiye");
+  window.open("https://wa.me/923099360316?text="+encodeURIComponent(txt),"_blank");
+};
+document.addEventListener("visibilitychange",()=>{ if(document.hidden) track("page_hidden",{}); });
+window.addEventListener("pagehide",()=>track("page_close",{}));
+
+/* init */
+applyLang(); track("page_open",{});
+if(TEST){
+  state.biz = qs.get("biz")||"City Estate (Demo)"; state.owner=""; state.mobile="";
+  showPanel();
+  if(qs.get("chat")==="1"){ ask("Leads?"); setTimeout(()=>document.getElementById("chatCard").scrollIntoView(),600); }
+  if(qs.get("check")==="1"){
+    const over = document.documentElement.scrollWidth > document.documentElement.clientWidth;
+    const d=document.createElement("div"); d.id="checkResult"; d.textContent="overflow:"+over; document.body.appendChild(d);
+  }
+}
+</script>
+</body>
+</html>

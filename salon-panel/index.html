@@ -1,305 +1,141 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Salon Management Panel — Rana AI</title>
-<style>:root{--brand:#9b2c5d;--brandDark:#4d1229}
-*{box-sizing:border-box}[hidden]{display:none!important}
-html,body{max-width:100%;overflow-x:hidden}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f3f6f4;color:#17231c}
-a{color:var(--brand)}button,input,select,textarea{font:inherit}
-.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--brand);color:#fff;font-weight:700;cursor:pointer}
-.btn.secondary{background:#e7f2ec;color:#075f44}.card{background:#fff;border:1px solid #dfe8e2;border-radius:16px;padding:18px;box-shadow:0 4px 18px rgba(20,60,40,.05);margin-bottom:14px}
-#login{min-height:100dvh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,var(--brandDark),var(--brand))}
-.loginBox{width:min(430px,100%);background:#fff;border-radius:22px;padding:30px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
-.loginBtn{display:block;width:100%;min-height:54px;padding:14px 18px;margin-top:6px;font-size:18px;font-weight:800;border-radius:12px}
-.logo{width:58px;height:58px;border-radius:16px;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:28px;font-weight:900}
-input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cfdcd4;border-radius:10px;background:#fff;margin:5px 0 12px}
-label{font-size:13px;font-weight:700;color:#40534a}
-header{position:sticky;top:0;z-index:20;background:var(--brandDark);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;gap:14px;align-items:center}
-header h1{font-size:20px;margin:0}.sub{opacity:.82;font-size:13px}
-.layout{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 70px)}
-nav{background:#fff;border-right:1px solid #dfe8e2;padding:16px;position:sticky;top:70px;height:calc(100vh - 70px);overflow:auto}
-nav button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:11px 12px;border-radius:10px;cursor:pointer;font-weight:650;color:#31463a}
-nav button.active{background:#e5f4ec;color:#075f44}main{padding:22px;max-width:1400px;width:100%;margin:auto}
-.view{display:none}.view.active{display:block}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
-.stat b{font-size:28px;display:block;margin-top:5px}.muted{color:#64766c}.small{font-size:13px}
-table{width:100%;border-collapse:collapse;background:#fff}th,td{padding:11px;border-bottom:1px solid #e6eee9;text-align:left;vertical-align:top}
-th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#5b6f64}
-.badge{display:inline-block;padding:3px 8px;border-radius:999px;font-size:12px;font-weight:800;background:#e7f2ec;color:#075f44}
-.badge.amber{background:#fff3e0;color:#8a4b00}.badge.red{background:#fdecec;color:#9b2226}.badge.blue{background:#e3f0ff;color:#174a7c}
-.formGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end}
-.waFloat{position:fixed;right:18px;bottom:18px;z-index:50;background:#25d366;color:#063b22;text-decoration:none;font-weight:900;padding:14px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.22)}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
-.slot{border:1px solid #dfe8e2;border-radius:12px;padding:12px;margin-bottom:10px;background:#fbfdfc}
-.bar{height:12px;background:#e7f2ec;border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:var(--brand)}
-footer{text-align:center;color:#64766c;padding:24px 0 80px}
-@media(max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}#menuBtn{display:inline-block!important}
-nav{position:fixed;left:0;top:0;z-index:60;width:min(280px,84vw);height:100dvh;overflow-y:auto;padding:18px 14px;transform:translateX(-105%);transition:transform .25s ease;box-shadow:0 0 40px rgba(0,0,0,.25)}
-body.navOpen nav{transform:translateX(0)}#navOverlay{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.45)}body.navOpen #navOverlay{display:block}
-main{padding:14px 12px 90px}table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}th,td{white-space:nowrap}
-header{padding:12px 14px;flex-wrap:wrap}header h1{font-size:17px}.grid{grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr))}
-.formGrid{grid-template-columns:1fr}.waFloat{right:12px;bottom:12px;padding:12px 14px;font-size:14px}}
-@media(max-width:480px){#login{padding:12px}.loginBox{padding:22px 18px;border-radius:18px}.card{padding:14px}.stat b{font-size:23px}}
-</style></head>
-<body>
-<section id="login"><form class="loginBox" id="loginForm">
-<div class="logo">S</div><h1>Salon Management Panel</h1>
-<p class="muted">Apne business ka naam likhein aur seedha panel ke andar jayein. Password koi nahi hai.</p>
-<label>Language / زبان</label>
-<select class="langSel"><option value="en">English</option><option value="ur">اردو</option><option value="roman">Roman Urdu</option></select>
-<label>Enter your Salon Name OR Business Name</label>
-<input id="bizInput" type="text" autocomplete="organization" placeholder="Masalan: Demo Salon">
-<label>Apna Number (optional)</label>
-<input id="numInput" type="tel" autocomplete="tel" placeholder="03XX-XXXXXXX">
-<button class="btn loginBtn" type="submit">Panel Mein Jayein</button>
-<p id="loginError" class="small" style="color:#9b2226"></p>
-<p class="small muted">Powered by <b>Rana AI</b> · WhatsApp: <a href="https://wa.me/923099360316">03099360316</a></p>
-</form></section>
-<div id="app" hidden>
-<header><button class="btn secondary" id="menuBtn" style="display:none">☰ Menu</button>
-<div style="flex:1;min-width:0"><h1><span id="bizName" class="bizName">Demo Salon</span> <span class="badge">Demo</span></h1>
-<div class="sub">Rana AI · Appointments · Packages · Staff · Hisaab</div></div>
-<select class="langSel" style="width:auto;margin:0"><option value="en">English</option><option value="ur">اردو</option><option value="roman">Roman Urdu</option></select>
-<button class="btn secondary" id="logout">Logout</button></header>
-<div id="navOverlay" hidden></div>
-<div class="layout"><nav id="nav"></nav><main>
-<section class="view" id="view-dashboard"></section>
-<section class="view" id="view-appointments"></section>
-<section class="view" id="view-queue"></section>
-<section class="view" id="view-customers"></section>
-<section class="view" id="view-services"></section>
-<section class="view" id="view-billing"></section>
-<section class="view" id="view-staff"></section>
-<section class="view" id="view-expenses"></section>
-<section class="view" id="view-enquiries"></section>
-<section class="view" id="view-reports"></section>
-<section class="view" id="view-settings"></section>
-<footer><span class="bizName">Demo Salon</span> · Salon Management Panel by <b>Rana AI</b><br>WhatsApp: <a href="https://wa.me/923099360316">03099360316</a></footer>
-</main></div></div>
-<a class="waFloat" href="https://wa.me/923099360316?text=Assalamualaikum%2C%20mujhe%20panel%20ke%20baray%20mein%20maloomat%20chahiye" target="_blank" rel="noopener">WhatsApp · 03099360316</a>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Salon Panel — Rana AI OS</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:#07090d;color:#f2f5f8}
+a{color:#22c55e}header{position:sticky;top:0;background:#0b0e13;border-bottom:1px solid #1e293b;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;z-index:5}
+.badge{background:linear-gradient(90deg,#16a34a,#22c55e);color:#04140a;font-weight:800;padding:6px 14px;border-radius:999px}
+.btn{background:linear-gradient(90deg,#16a34a,#22c55e);color:#04140a;border:0;font-weight:800;padding:12px 20px;border-radius:14px;cursor:pointer;font-size:16px}
+.btn2{background:#151b24;color:#f2f5f8;border:1px solid #334155;padding:10px 16px;border-radius:12px;cursor:pointer}
+main{max-width:980px;margin:auto;padding:16px}
+.card{background:#10151d;border:1px solid #1e293b;border-radius:18px;padding:18px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:#151b24;border:1px solid #263242;border-radius:16px;padding:16px}.stat b{font-size:30px;color:#22c55e;display:block}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}nav button{background:#151b24;color:#e2e8f0;border:1px solid #334155;padding:10px 14px;border-radius:999px;cursor:pointer}nav button.on{background:#22c55e;color:#04140a;font-weight:800}
+input,select,textarea{width:100%;padding:13px;border-radius:12px;border:1px solid #334155;background:#0b0e13;color:#fff;font-size:16px;margin:6px 0 14px}
+label{font-weight:700}.muted{color:#94a3b8}.row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid #1e293b;padding:12px 0}
+.pill{background:#14532d;color:#bbf7d0;padding:3px 10px;border-radius:999px;font-size:13px}.pill.warn{background:#713f12;color:#fde68a}
+#chatLog{height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:6px}
+.msg{max-width:85%;padding:10px 14px;border-radius:16px;background:#1a2230}.msg.me{align-self:flex-end;background:#14532d}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.chips button{background:#151b24;color:#bbf7d0;border:1px solid #22c55e;border-radius:999px;padding:8px 14px;cursor:pointer}
+[dir=rtl] .msg.me{align-self:flex-start}
+footer{text-align:center;color:#94a3b8;padding:24px}
+</style></head><body>
+<header><span class="badge">RANA AI OS</span><span id="bizName" style="font-weight:800"></span>
+<span><select id="lang" style="width:auto;margin:0;padding:9px" onchange="setLang(this.value)">
+<option value="en">English</option><option value="roman">Pakistani Roman Urdu</option><option value="ur">Pakistani Urdu</option></select>
+<a class="btn" style="text-decoration:none;display:inline-block" target="_blank" href="https://wa.me/923099360316?text=Free%20demo%20ke%20liye%20AUDIT">WhatsApp</a></span></header>
+<main id="app"></main>
+<footer>Rana AI OS — 03099360316<br><span id="footNote"></span></footer>
 <script>
-const CFG={"key": "salonPanelDemoV1", "demoName": "Demo Salon", "sections": [{"id": "dashboard", "nav": "Dashboard", "title": "Dashboard"}, {"id": "appointments", "nav": "Appointments", "title": "Aaj ki Appointments — har staff ka alag column", "calendar": true, "cols": [{"k": "time", "t": "Time"}, {"k": "name", "t": "Customer"}, {"k": "detail", "t": "Service"}, {"k": "staff", "t": "Staff"}, {"k": "status", "t": "Status", "badge": true}], "add": [{"k": "time", "t": "Time"}, {"k": "name", "t": "Customer naam"}, {"k": "detail", "t": "Service"}, {"k": "staff", "t": "Staff"}, {"k": "status", "t": "Status"}]}, {"id": "queue", "nav": "Walk-in Queue", "title": "Walk-in Queue — token number", "cols": [{"k": "token", "t": "Token"}, {"k": "name", "t": "Customer"}, {"k": "detail", "t": "Service"}, {"k": "wait", "t": "Intezar"}, {"k": "status", "t": "Status", "badge": true}], "add": [{"k": "token", "t": "Token"}, {"k": "name", "t": "Customer naam"}, {"k": "detail", "t": "Service"}, {"k": "wait", "t": "Intezar"}, {"k": "status", "t": "Status"}]}, {"id": "customers", "nav": "Customers / Packages", "title": "Customer Record aur Package Baqi", "cols": [{"k": "name", "t": "Customer"}, {"k": "mobile", "t": "Mobile"}, {"k": "detail", "t": "Package / Service"}, {"k": "left", "t": "Baqi Sittings"}, {"k": "expiry", "t": "Package Khatam"}, {"k": "status", "t": "Status", "badge": true}], "add": [{"k": "name", "t": "Customer naam"}, {"k": "mobile", "t": "Mobile"}, {"k": "detail", "t": "Package"}, {"k": "left", "t": "Baqi sittings"}, {"k": "expiry", "t": "Khatam tareekh"}, {"k": "status", "t": "Status"}]}, {"id": "services", "nav": "Services / Rates", "title": "Services aur Rates", "cols": [{"k": "name", "t": "Service"}, {"k": "rate", "t": "Rate", "money": true}, {"k": "time", "t": "Time"}, {"k": "status", "t": "Status", "badge": true}], "add": [{"k": "name", "t": "Service"}, {"k": "rate", "t": "Rate", "type": "number"}, {"k": "time", "t": "Time"}, {"k": "status", "t": "Status"}]}, {"id": "billing", "nav": "Billing", "title": "Billing — cash, JazzCash, Easypaisa", "cols": [{"k": "name", "t": "Customer"}, {"k": "service", "t": "Service"}, {"k": "amount", "t": "Raqam", "money": true}, {"k": "method", "t": "Tareeqa"}, {"k": "status", "t": "Status", "badge": true}], "add": [{"k": "name", "t": "Customer naam"}, {"k": "service", "t": "Service"}, {"k": "amount", "t": "Raqam", "type": "number"}, {"k": "method", "t": "Tareeqa"}, {"k": "status", "t": "Status"}]}, {"id": "staff", "nav": "Staff / Commission", "title": "Staff Duty aur Commission", "cols": [{"k": "name", "t": "Staff"}, {"k": "role", "t": "Kaam"}, {"k": "duty", "t": "Duty"}, {"k": "sales", "t": "Aaj ki Sale", "money": true}, {"k": "commission", "t": "Commission", "money": true}], "add": [{"k": "name", "t": "Staff naam"}, {"k": "role", "t": "Kaam"}, {"k": "duty", "t": "Duty"}, {"k": "sales", "t": "Sale", "type": "number"}, {"k": "commission", "t": "Commission", "type": "number"}]}, {"id": "expenses", "nav": "Rozana Hisaab", "title": "Rozana Hisaab — aamdani aur kharcha", "cols": [{"k": "name", "t": "Kharcha"}, {"k": "amount", "t": "Raqam", "money": true}, {"k": "date", "t": "Tareekh"}, {"k": "status", "t": "Status", "badge": true}], "add": [{"k": "name", "t": "Kharcha"}, {"k": "amount", "t": "Raqam", "type": "number"}, {"k": "date", "t": "Tareekh"}, {"k": "status", "t": "Status"}]}, {"id": "enquiries", "nav": "Enquiries", "title": "Nayi Enquiries — follow-up ke liye", "cols": [{"k": "name", "t": "Naam"}, {"k": "mobile", "t": "Mobile"}, {"k": "detail", "t": "Kya poochha"}, {"k": "status", "t": "Status", "badge": true}], "add": [{"k": "name", "t": "Naam"}, {"k": "mobile", "t": "Mobile"}, {"k": "detail", "t": "Kya poochha"}, {"k": "status", "t": "Status"}]}, {"id": "reports", "nav": "Reports", "title": "Reports"}, {"id": "settings", "nav": "Customization", "title": "Customization"}], "seed": {"settings": {"name": "Demo Salon", "owner": "Owner"}, "appointments": [{"time": "11:00 AM", "name": "Hira Shahid", "detail": "Hair Cut + Blow Dry", "staff": "Ayesha", "status": "Confirm"}, {"time": "12:00 PM", "name": "Noor Fatima", "detail": "Facial Package — sitting 3", "staff": "Fatima", "status": "Confirm"}, {"time": "01:00 PM", "name": "Mahnoor Ali", "detail": "Bridal Trial Makeup", "staff": "Zainab", "status": "Confirm"}, {"time": "02:00 PM", "name": "Areeba Khan", "detail": "Hair Color", "staff": "Ayesha", "status": "Waiting"}, {"time": "03:00 PM", "name": "Sana Tariq", "detail": "Manicure Pedicure", "staff": "Maryam", "status": "Confirm"}, {"time": "04:00 PM", "name": "Iqra Bibi", "detail": "Waxing Full", "staff": "Fatima", "status": "Confirm"}, {"time": "05:00 PM", "name": "Zoya Ahmed", "detail": "Party Makeup", "staff": "Zainab", "status": "Waiting"}, {"time": "06:00 PM", "name": "Amna Riaz", "detail": "Hair Treatment", "staff": "Maryam", "status": "Confirm"}], "queue": [{"token": "W-01", "name": "Rimsha", "detail": "Threading", "wait": "10 minute", "status": "Waiting"}, {"token": "W-02", "name": "Kiran", "detail": "Hair Cut", "wait": "25 minute", "status": "Waiting"}], "customers": [{"name": "Noor Fatima", "mobile": "0300-0000001", "detail": "Facial Package 6 sittings", "left": "3 baqi", "expiry": "20 Jan 2027", "status": "Active"}, {"name": "Mahnoor Ali", "mobile": "0300-0000002", "detail": "Bridal Package", "left": "Trial ho gaya", "expiry": "15 Jan 2027", "status": "Confirm"}, {"name": "Hira Shahid", "mobile": "0300-0000003", "detail": "Hair Package", "left": "2 baqi", "expiry": "05 Feb 2027", "status": "Active"}, {"name": "Sana Tariq", "mobile": "0300-0000004", "detail": "Mani Pedi Package", "left": "1 baqi", "expiry": "30 Dec 2026", "status": "Khatam honay wala"}], "services": [{"name": "Hair Cut", "rate": 1500, "time": "45 minute", "status": "Active"}, {"name": "Facial", "rate": 3500, "time": "1 ghanta", "status": "Active"}, {"name": "Bridal Makeup", "rate": 35000, "time": "3 ghante", "status": "Active"}, {"name": "Party Makeup", "rate": 8000, "time": "1.5 ghanta", "status": "Active"}, {"name": "Hair Color", "rate": 6000, "time": "2 ghante", "status": "Active"}, {"name": "Manicure Pedicure", "rate": 2500, "time": "1 ghanta", "status": "Active"}], "billing": [{"name": "Hira Shahid", "service": "Hair Cut", "amount": 1500, "method": "Cash", "status": "Paid"}, {"name": "Noor Fatima", "service": "Facial Package", "amount": 12000, "method": "JazzCash", "status": "Paid"}, {"name": "Mahnoor Ali", "service": "Bridal Advance", "amount": 15000, "method": "Bank", "status": "Partial"}, {"name": "Sana Tariq", "service": "Manicure Pedicure", "amount": 2500, "method": "Cash", "status": "Paid"}], "staff": [{"name": "Ayesha", "role": "Hair Expert", "duty": "11 AM - 8 PM", "sales": 14500, "commission": 1450}, {"name": "Fatima", "role": "Skin Expert", "duty": "11 AM - 8 PM", "sales": 12000, "commission": 1200}, {"name": "Zainab", "role": "Makeup Artist", "duty": "12 PM - 9 PM", "sales": 23000, "commission": 3450}, {"name": "Maryam", "role": "Nail Artist", "duty": "11 AM - 7 PM", "sales": 6500, "commission": 650}], "expenses": [{"name": "Bijli bill", "amount": 18500, "date": "Is mahine", "status": "Paid"}, {"name": "Products (shampoo, color)", "amount": 9200, "date": "Is mahine", "status": "Paid"}, {"name": "Chai / safai", "amount": 3500, "date": "Is mahine", "status": "Pending"}], "enquiries": [{"name": "Laiba", "mobile": "0300-0000005", "detail": "Bridal package rate poochha", "status": "New"}, {"name": "Anaya", "mobile": "0300-0000006", "detail": "Hair color appointment", "status": "Called"}]}, "stats": [{"t": "Aaj ki appointments", "count": "appointments", "note": "Saari bookings ek nazar mein"}, {"t": "Walk-in queue", "count": "queue", "note": "Token ke hisaab se"}, {"t": "Aaj ki billing", "sum": "billing", "field": "amount", "note": "Cash + online"}, {"t": "Package wale customer", "count": "customers", "note": "Baqi sittings record mein"}], "report": {"id": "billing", "group": "service", "field": "amount", "money": true, "title": "Service ke hisaab se aamdani"}, "reportNote": "Mahine ki report: konsi service zyada chali, konsa staff zyada kamaya, kul aamdani kitni hui, sab ek nazar mein.", "calendarKey": "staff", "calendarGroups": ["Ayesha", "Fatima", "Zainab", "Maryam"]}, KEY=CFG.key;
-const $=s=>document.querySelector(s);
-const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const money=n=>"Rs "+Number(n||0).toLocaleString("en-PK");
-let S; try{S=JSON.parse(localStorage.getItem(KEY))||structuredClone(CFG.seed)}catch(e){S=structuredClone(CFG.seed)}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-save();
-
-const LANG={
-"Dashboard":["Dashboard","ڈیش بورڈ"],
-"Appointments":["Appointments","اپائنٹمنٹس"],"Walk-in Queue":["Walk-in Queue","واک ان قطار"],"Walk-in queue":["Walk-in queue","واک ان قطار"],
-"Customers / Packages":["Customers / Packages","کسٹمرز / پیکیجز"],"Services / Rates":["Services / Rates","سروسز / ریٹس"],
-"Billing":["Billing","بلنگ"],"Staff / Commission":["Staff / Commission","اسٹاف / کمیشن"],
-"Rozana Hisaab":["Daily Accounts","روزانہ حساب"],"Enquiries":["Enquiries","انکوائریز"],
-"Reports":["Reports","رپورٹس"],"Customization":["Customization","کسٹمائزیشن"],
-"Orders":["Orders","آرڈرز"],"Menu / Rates":["Menu / Rates","مینو / ریٹس"],"Customers":["Customers","کسٹمرز"],
-"Delivery":["Delivery","ڈیلیوری"],"Advance Booking":["Advance Booking","ایڈوانس بکنگ"],"Advance booking":["Advance booking","ایڈوانس بکنگ"],
-"Patients":["Patients","مریض"],"Treatment / Payment":["Treatment / Payment","علاج / ادائیگی"],
-"Reminder List":["Reminder List","یاد دہانی فہرست"],"Reminder list":["Reminder list","یاد دہانی فہرست"],"Lab Record":["Lab Record","لیب ریکارڈ"],
-"Aaj ki Appointments — har staff ka alag column":["Today's Appointments — separate column for each staff","آج کی اپائنٹمنٹس — ہر اسٹاف کا الگ کالم"],
-"Walk-in Queue — token number":["Walk-in Queue — token number","واک ان قطار — ٹوکن نمبر"],
-"Customer Record aur Package Baqi":["Customer Record and Remaining Package","کسٹمر ریکارڈ اور باقی پیکیج"],
-"Services aur Rates":["Services and Rates","سروسز اور ریٹس"],
-"Billing — cash, JazzCash, Easypaisa":["Billing — cash, JazzCash, Easypaisa","بلنگ — نقد، جاز کیش، ایزی پیسہ"],
-"Staff Duty aur Commission":["Staff Duty and Commission","اسٹاف ڈیوٹی اور کمیشن"],
-"Rozana Hisaab — aamdani aur kharcha":["Daily Accounts — income and expenses","روزانہ حساب — آمدنی اور خرچہ"],
-"Nayi Enquiries — follow-up ke liye":["New Enquiries — for follow-up","نئی انکوائریز — فالو اپ کے لیے"],
-"Aaj ke Orders — naya, ban raha hai, tayyar, delivery par":["Today's Orders — new, preparing, ready, out for delivery","آج کے آرڈرز — نیا، بن رہا ہے، تیار، ڈیلیوری پر"],
-"Menu aur Rates — roz ka special alag":["Menu and Rates — daily special separate","مینو اور ریٹس — روز کا اسپیشل الگ"],
-"Customer Record — naam, number, address":["Customer Record — name, number, address","کسٹمر ریکارڈ — نام، نمبر، پتہ"],
-"Delivery Hisaab — rider aur cash wapas":["Delivery Accounts — rider and cash returned","ڈیلیوری حساب — رائیڈر اور نقد واپس"],
-"Advance Booking aur Enquiries":["Advance Booking and Enquiries","ایڈوانس بکنگ اور انکوائریز"],
-"Aaj ki Appointments — doctor ke alag column":["Today's Appointments — separate column for each doctor","آج کی اپائنٹمنٹس — ڈاکٹر کے الگ کالم"],
-"Patient Record aur Treatment History":["Patient Record and Treatment History","مریض ریکارڈ اور علاج کی تاریخ"],
-"Treatment Plan aur Payment Qist":["Treatment Plan and Payment Installments","علاج کا منصوبہ اور ادائیگی کی قسط"],
-"Reminder List — kis ko call/message karna hai":["Reminder List — who to call/message","یاد دہانی فہرست — کس کو کال/پیغام کرنا ہے"],
-"Lab Record — crown, denture kab wapas aana hai":["Lab Record — when crown/denture returns","لیب ریکارڈ — کراؤن، ڈینچر کب واپس آنا ہے"],
-"Aaj ki appointments":["Today's appointments","آج کی اپائنٹمنٹس"],"Saari bookings ek nazar mein":["All bookings at a glance","ساری بکنگز ایک نظر میں"],
-"Token ke hisaab se":["By token number","ٹوکن کے حساب سے"],"Aaj ki billing":["Today's billing","آج کی بلنگ"],
-"Cash + online":["Cash + online","نقد + آن لائن"],"Package wale customer":["Package customers","پیکیج والے کسٹمر"],
-"Baqi sittings record mein":["Remaining sittings in record","باقی سٹنگز ریکارڈ میں"],
-"Aaj ke orders":["Today's orders","آج کے آرڈرز"],"Har order ki halat ek nazar mein":["Every order status at a glance","ہر آرڈر کی حالت ایک نظر میں"],
-"Menu items":["Menu items","مینو آئٹمز"],"Rates ke saath":["With rates","ریٹس کے ساتھ"],
-"Aaj ki sale":["Today's sale","آج کی سیل"],"Orders ki kul raqam":["Total order amount","آرڈرز کی کل رقم"],
-"Dawat aur bare order":["Events and large orders","دعوت اور بڑے آرڈر"],
-"Doctor ke hisaab se":["By doctor","ڈاکٹر کے حساب سے"],"Patient record":["Patient record","مریض ریکارڈ"],
-"History ke saath":["With history","تاریخ کے ساتھ"],"Baqi payment":["Remaining payment","باقی ادائیگی"],
-"Qiston ki baqi raqam":["Remaining installment amount","قسطوں کی باقی رقم"],
-"Kal call karne wale":["To call tomorrow","کل کال کرنے والے"],
-"Service ke hisaab se aamdani":["Income by service","سروس کے حساب سے آمدنی"],
-"Order halat ke hisaab se sale":["Sale by order status","آرڈر حالت کے حساب سے سیل"],
-"Treatment ke hisaab se fees":["Fees by treatment","علاج کے حساب سے فیس"],
-"Summary":["Summary","خلاصہ"],
-"Mahine ki report: konsi service zyada chali, konsa staff zyada kamaya, kul aamdani kitni hui, sab ek nazar mein.":["Monthly report: which service sold most, which staff earned most, total income — all at a glance.","مہینے کی رپورٹ: کون سی سروس زیادہ چلی، کون سا اسٹاف زیادہ کمایا، کل آمدنی کتنی ہوئی، سب ایک نظر میں۔"],
-"Mahine ki report: konsi dish zyada biki, kis din zyada sale hui, kul aamdani kitni hai, sab ek nazar mein.":["Monthly report: which dish sold most, which day had most sales, total income — all at a glance.","مہینے کی رپورٹ: کون سی ڈش زیادہ بکی، کس دن زیادہ سیل ہوئی، کل آمدنی کتنی ہے، سب ایک نظر میں۔"],
-"Mahine ki report: kitne patient aaye, konsa treatment zyada hua, baqi payment kul kitni hai, sab ek nazar mein.":["Monthly report: how many patients came, which treatment was most common, total remaining payment — all at a glance.","مہینے کی رپورٹ: کتنے مریض آئے، کون سا علاج زیادہ ہوا، باقی ادائیگی کل کتنی ہے، سب ایک نظر میں۔"],
-"Time":["Time","وقت"],"Customer":["Customer","کسٹمر"],"Service":["Service","سروس"],"Staff":["Staff","اسٹاف"],
-"Status":["Status","حالت"],"Token":["Token","ٹوکن"],"Intezar":["Waiting time","انتظار"],
-"Mobile":["Mobile","موبائل"],"Package / Service":["Package / Service","پیکیج / سروس"],
-"Baqi Sittings":["Remaining Sittings","باقی سٹنگز"],"Package Khatam":["Package Ends","پیکیج ختم"],
-"Rate":["Rate","ریٹ"],"Raqam":["Amount","رقم"],"Tareeqa":["Method","طریقہ"],"Kaam":["Role","کام"],
-"Duty":["Duty","ڈیوٹی"],"Aaj ki Sale":["Today's Sale","آج کی سیل"],"Commission":["Commission","کمیشن"],
-"Kharcha":["Expense","خرچہ"],"Tareekh":["Date","تاریخ"],"Naam":["Name","نام"],"Kya poochha":["What they asked","کیا پوچھا"],
-"Order":["Order","آرڈر"],"Items":["Items","آئٹمز"],"Advance":["Advance","ایڈوانس"],"Halat":["Status","حالت"],
-"Dish":["Dish","ڈش"],"Tafseel":["Details","تفصیل"],"Address":["Address","پتہ"],"Aakhri order":["Last order","آخری آرڈر"],
-"Rider":["Rider","رائیڈر"],"Delivery Charges":["Delivery Charges","ڈیلیوری چارجز"],"Cash Wapas":["Cash Returned","نقد واپس"],
-"Kya chahiye":["What they need","کیا چاہیے"],"Patient":["Patient","مریض"],"Treatment":["Treatment","علاج"],
-"Doctor":["Doctor","ڈاکٹر"],"Umar":["Age","عمر"],"Treatment History":["Treatment History","علاج کی تاریخ"],
-"Agla Visit":["Next Visit","اگلا وزٹ"],"Kul Fees":["Total Fees","کل فیس"],"Di Gayi":["Paid","دی گئی"],
-"Baqi":["Remaining","باقی"],"Wajah":["Reason","وجہ"],"Lab Kaam":["Lab Work","لیب کام"],
-"Bheja":["Sent","بھیجا"],"Wapas Aana Hai":["Return Due","واپس آنا ہے"],"Lab Kharcha":["Lab Cost","لیب خرچہ"],
-"Naya record add karein":["Add new record","نیا ریکارڈ شامل کریں"],"Add Karein":["Add","شامل کریں"],
-"Abhi koi record nahi":["No record yet","ابھی کوئی ریکارڈ نہیں"],
-"Koi booking nahi, time khaali hai.":["No booking, time is free.","کوئی بکنگ نہیں، وقت خالی ہے۔"],
-"Business ka naam":["Business name","کاروبار کا نام"],"Owner ka naam":["Owner name","مالک کا نام"],
-"Save Karein":["Save","محفوظ کریں"],"Demo data":["Demo data","ڈیمو ڈیٹا"],
-"Ye demo hai, is mein nakli data hai. Asal panel aap ke business ke hisaab se bana kar diya jayega.":["This is a demo with sample data. The real panel will be made for your business.","یہ ڈیمو ہے، اس میں نمونہ ڈیٹا ہے۔ اصل پینل آپ کے کاروبار کے حساب سے بنا کر دیا جائے گا۔"],
-"Demo data reset karein":["Reset demo data","ڈیمو ڈیٹا ری سیٹ کریں"],
-"Confirm":["Confirmed","تصدیق شدہ"],"Waiting":["Waiting","انتظار"],"Active":["Active","فعال"],
-"Paid":["Paid","ادا شدہ"],"Partial":["Partial","جزوی"],"Pending":["Pending","زیر التوا"],
-"Naya":["New","نیا"],"New":["New","نیا"],"Called":["Called","کال کی گئی"],"Regular":["Regular","مستقل"],
-"Tayyar":["Ready","تیار"],"Ban raha hai":["Preparing","بن رہا ہے"],"Delivery par gaya":["Out for delivery","ڈیلیوری پر گیا"],
-"Mukammal":["Completed","مکمل"],"Special":["Special","اسپیشل"],"Khatam":["Finished","ختم"],
-"Khatam honay wala":["Ending soon","ختم ہونے والا"],"Qist baqi":["Installment remaining","قسط باقی"],
-"Lab mein hai":["At lab","لیب میں ہے"],"Cash":["Cash","نقد"],"Bank":["Bank","بینک"],
-"Apne business ka naam likhein aur seedha panel ke andar jayein. Password koi nahi hai.":["Write your business name and go straight into the panel. There is no password.","اپنے کاروبار کا نام لکھیں اور سیدھا پینل کے اندر جائیں۔ پاس ورڈ کوئی نہیں ہے۔"],
-"Salon / Business Name":["Salon / Business Name","سیلون / کاروبار کا نام"],
-"Restaurant / Business Name":["Restaurant / Business Name","ریسٹورنٹ / کاروبار کا نام"],
-"Clinic / Business Name":["Clinic / Business Name","کلینک / کاروبار کا نام"],
-"Apna Number (optional)":["Your Number (optional)","اپنا نمبر (اختیاری)"],
-"Panel Mein Jayein":["Enter Panel","پینل میں جائیں"],"Logout":["Logout","لاگ آؤٹ"],
-"Rana AI · Appointments · Packages · Staff · Hisaab":["Rana AI · Appointments · Packages · Staff · Accounts","Rana AI · اپائنٹمنٹس · پیکیجز · اسٹاف · حساب"],"Rana AI · Orders · Menu · Delivery · Hisaab":["Rana AI · Orders · Menu · Delivery · Accounts","Rana AI · آرڈرز · مینو · ڈیلیوری · حساب"],"Rana AI · Appointments · Patients · Payment · Reminders":["Rana AI · Appointments · Patients · Payment · Reminders","Rana AI · اپائنٹمنٹس · مریض · ادائیگی · یاد دہانی"],"Enter your Salon Name OR Business Name":["Enter your Salon Name OR Business Name","اپنے سیلون کا نام یا کاروبار کا نام لکھیں"],"Enter your Restaurant Name OR Business Name":["Enter your Restaurant Name OR Business Name","اپنے ریسٹورنٹ کا نام یا کاروبار کا نام لکھیں"],"Enter your Clinic Name OR Business Name":["Enter your Clinic Name OR Business Name","اپنے کلینک کا نام یا کاروبار کا نام لکھیں"],"Menu":["Menu","مینو"],"Demo":["Demo","ڈیمو"],
-"Appointments · Packages · Staff · Hisaab":["Appointments · Packages · Staff · Accounts","اپائنٹمنٹس · پیکیجز · اسٹاف · حساب"],
-"Orders · Menu · Delivery · Hisaab":["Orders · Menu · Delivery · Accounts","آرڈرز · مینو · ڈیلیوری · حساب"],
-"Appointments · Patients · Payment · Reminders":["Appointments · Patients · Payment · Reminders","اپائنٹمنٹس · مریض · ادائیگی · یاد دہانی"],
-"Business ka naam ya apna number likhein, phir andar jayein.":["Write your business name or your number, then enter.","کاروبار کا نام یا اپنا نمبر لکھیں، پھر اندر جائیں۔"],
-"Customer naam":["Customer name","کسٹمر کا نام"],"Patient naam":["Patient name","مریض کا نام"],
-"Staff naam":["Staff name","اسٹاف کا نام"],"Order number":["Order number","آرڈر نمبر"],
-"Kul fees":["Total fees","کل فیس"],"Di gayi":["Paid","دی گئی"],"Wapas":["Return","واپس"],"Kharcha ":["Expense","خرچہ"]
-};
-let curLang="en";try{curLang=localStorage.getItem(KEY+"Lang")||"en"}catch(e){}
-function trText(t){if(curLang==="roman")return t;const k=t.trim();const e=LANG[k];if(!e)return t;
- return t.replace(k,curLang==="ur"?e[1]:e[0])}
-function applyLang(){
- document.documentElement.lang=curLang==="ur"?"ur":"en";
- document.documentElement.dir=curLang==="ur"?"rtl":"ltr";
- const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
- const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
- nodes.forEach(n=>{if(n.parentElement&&["SCRIPT","STYLE"].includes(n.parentElement.tagName))return;
-  if(n.__orig===undefined)n.__orig=n.nodeValue;
-  n.nodeValue=curLang==="roman"?n.__orig:trText(n.__orig)});
- document.querySelectorAll("[placeholder]").forEach(el=>{
-  if(el.__origPh===undefined)el.__origPh=el.getAttribute("placeholder");
-  el.setAttribute("placeholder",curLang==="roman"?el.__origPh:trText(el.__origPh))});
- document.querySelectorAll(".langSel").forEach(sel=>sel.value=curLang);
-}
-function setLang(l){curLang=l;try{localStorage.setItem(KEY+"Lang",l)}catch(e){}applyLang()}
-document.querySelectorAll(".langSel").forEach(sel=>sel.onchange=()=>setLang(sel.value));
-
-function badge(v){const s=String(v).toLowerCase();let c="badge";
- if(/pending|waiting|new|ban raha|in progress|partial|baqi|due/.test(s))c+=" amber";
- if(/cancel|miss|overdue|band|khatam/.test(s))c+=" red";
- if(/delivery|tayyar|ready|called|confirm/.test(s))c+=" blue";
- return `<span class="${c}">${esc(v)}</span>`}
-function cell(col,row){let v=row[col.k]??"";
- if(col.money)return money(v);
- if(col.badge)return badge(v);
- return esc(v)}
-function table(sec){const rows=S[sec.id]||[];
- return `<div class="card"><h3>${esc(sec.title)}</h3><table><tr>${sec.cols.map(c=>`<th>${esc(c.t)}</th>`).join("")}</tr>
- ${rows.map(r=>`<tr>${sec.cols.map(c=>`<td>${cell(c,r)}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="${sec.cols.length}" class="muted">Abhi koi record nahi</td></tr>`}</table></div>`}
-function addForm(sec){if(!sec.add)return "";
- return `<form class="card formGrid" data-add="${sec.id}"><h3 style="grid-column:1/-1;margin:0">Naya record add karein</h3>
- ${sec.add.map(f=>`<div><label>${esc(f.t)}</label><input name="${f.k}" ${f.type?`type="${f.type}"`:""} required placeholder="${esc(f.t)}"></div>`).join("")}
- <div><button class="btn">Add Karein</button></div></form>`}
-function calendar(sec){const groups=CFG.calendarGroups||[];
- return `<div class="cols">${groups.map(g=>`<div class="card"><h3>${esc(g)}</h3>
- ${(S[sec.id]||[]).filter(r=>r[CFG.calendarKey]===g).map(r=>`<div class="slot"><b>${esc(r.time)}</b> · ${esc(r.name)}<br><span class="muted">${esc(r.detail||"")}</span><br>${badge(r.status)}</div>`).join("")||'<p class="muted">Koi booking nahi, time khaali hai.</p>'}
- </div>`).join("")}</div>`}
-function stats(){return CFG.stats.map(st=>{let v;
- if(st.sum)v=money((S[st.sum]||[]).reduce((a,r)=>a+Number(r[st.field]||0),0));
- else if(st.count)v=(S[st.count]||[]).length;
- else v=st.value;
- return `<div class="card stat"><span class="muted">${esc(st.t)}</span><b>${esc(v)}</b><span class="small muted">${esc(st.note||"")}</span></div>`}).join("")}
-function reports(){const r=CFG.report;const rows=S[r.id]||[];
- const groups={};rows.forEach(x=>{const k=x[r.group]||"Other";groups[k]=(groups[k]||0)+Number(x[r.field]||1)});
- const max=Math.max(1,...Object.values(groups));
- return `<div class="card"><h3>${esc(r.title)}</h3>${Object.entries(groups).sort((a,b)=>b[1]-a[1]).map(([k,v])=>
- `<p><b>${esc(k)}</b> <span class="muted">${r.money?money(v):v}</span></p><div class="bar"><i style="width:${Math.round(v/max*100)}%"></i></div>`).join("")}</div>
- <div class="card"><h3>Summary</h3><p>${esc(CFG.reportNote)}</p></div>`}
-function render(){
- $("#nav").innerHTML=CFG.sections.map(s=>`<button data-view="${s.id}">${esc(s.nav)}</button>`).join("");
- document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>show(b.dataset.view));
- CFG.sections.forEach(sec=>{const el=$("#view-"+sec.id);if(!el)return;
-  if(sec.id==="dashboard")el.innerHTML=`<h2><span class="bizName"></span> — Dashboard</h2><div class="grid">${stats()}</div><div style="height:14px"></div>${table(CFG.sections[1])}`;
-  else if(sec.id==="reports")el.innerHTML=`<h2>Reports</h2>${reports()}`;
-  else if(sec.id==="settings")el.innerHTML=`<h2>Customization</h2><form class="card formGrid" id="setForm">
-    <div><label>Business ka naam</label><input name="name" value="${esc(S.settings?.name||CFG.demoName)}"></div>
-    <div><label>Owner ka naam</label><input name="owner" value="${esc(S.settings?.owner||"Owner")}"></div>
-    <div><button class="btn">Save Karein</button></div></form>
-    <div class="card"><h3>Demo data</h3><p class="muted">Ye demo hai, is mein nakli data hai. Asal panel aap ke business ke hisaab se bana kar diya jayega.</p>
-    <button class="btn secondary" id="resetBtn">Demo data reset karein</button></div>`;
-  else el.innerHTML=`<h2>${esc(sec.title)}</h2>${sec.calendar?calendar(sec):""}${table(sec)}${addForm(sec)}`;
- });
- document.querySelectorAll(".bizName").forEach(el=>el.textContent=S.settings?.name||CFG.demoName); document.title=(S.settings?.name||CFG.demoName)+" — "+CFG.demoName.replace("Demo ","")+" Panel · Rana AI";
- document.querySelectorAll("[data-add]").forEach(f=>f.onsubmit=e=>{e.preventDefault();
-  const sec=CFG.sections.find(s=>s.id===f.dataset.add);const fd=new FormData(f);const row={};
-  sec.add.forEach(x=>row[x.k]=x.type==="number"?Number(fd.get(x.k)):fd.get(x.k));
-  (S[sec.id]=S[sec.id]||[]).unshift(row);save();render();show(sec.id)});
- const sf=$("#setForm");if(sf)sf.onsubmit=e=>{e.preventDefault();const fd=new FormData(sf);
-  S.settings={name:fd.get("name"),owner:fd.get("owner")};save();render();show("settings")};
- const rb=$("#resetBtn");if(rb)rb.onclick=()=>{S=structuredClone(CFG.seed);save();render();show("dashboard")};
-}
-let current="dashboard";
-function show(id){current=id;applyLang();document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+id));
- document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===id));
- document.body.classList.remove("navOpen");$("#navOverlay").hidden=true;window.scrollTo(0,0)}
-$("#menuBtn").onclick=()=>{document.body.classList.add("navOpen");$("#navOverlay").hidden=false};
-$("#navOverlay").onclick=()=>{document.body.classList.remove("navOpen");$("#navOverlay").hidden=true};
-$("#loginForm").onsubmit=e=>{e.preventDefault();
- const name=$("#bizInput").value.trim(), num=$("#numInput").value.trim();
- if(!name && !num){$("#loginError").textContent="Business ka naam ya apna number likhein, phir andar jayein.";return}
- const biz=name||CFG.demoName;
- S.settings={name:biz,owner:S.settings?.owner||"Owner",contact:num};save();
- try{sessionStorage.setItem(KEY+"Entry",JSON.stringify({name:biz,number:num}))}catch(err){}
- applyLang();if(window.__visitSend)window.__visitSend("entry",{panel:CFG.key,business:biz,number:num});
- enter()};
-function enter(){$("#login").hidden=true;$("#login").style.display="none";$("#app").hidden=false;$("#app").style.display="block";render();show("dashboard")}
-$("#logout").onclick=()=>{sessionStorage.removeItem(KEY+"Entry");location.reload()};
-applyLang();try{const prev=JSON.parse(sessionStorage.getItem(KEY+"Entry")||"null");
- if(prev&&prev.name){S.settings={name:prev.name,owner:S.settings?.owner||"Owner",contact:prev.number||""};save();enter()}}catch(e){}
+var L="en",biz="",owner="",mobile="",view="dashboard",chat=[];
+var T={
+en:{entry:"Open Your Salon Panel",biz:"Business Name",req:"required",own:"Owner Name",mob:"Mobile Number",opt:"optional",open:"Open Panel",demo:"Demo data is shown. In the real panel your own salon, bookings, clients and accounts will be set up.",dash:"Dashboard",book:"Bookings",cli:"Clients",svc:"Services",staff:"Staff",pay:"Payments",soc:"Social Posts",rep:"Reports",set:"Settings",today:"Today Bookings",week:"This Week",clients:"Total Clients",pending:"Pending Payments",assistant:"Rana AI OS Assistant",asub:"This panel is connected with Rana AI OS. Ask about bookings or clients, or tell us what to add or change.",send:"Send",ask:"Write your question...",reqBtn:"Send Request on WhatsApp",foot:"Free demo ke liye AUDIT likh kar bhej dein",err:"Please write the business name.",confirmed:"Confirmed",waiting:"Waiting",done:"Done",addBook:"Add Booking",clientName:"Client Name",service:"Service",time:"Time",save:"Save",posts:"This week posts ready",reminder:"Reminder sent on WhatsApp",summary:"Monthly Summary",note:"Request noted. We will set it up for your salon."},
+roman:{entry:"Apna Salon Panel Kholain",biz:"Business Ka Naam",req:"lazmi",own:"Owner Ka Naam",mob:"Mobile Number",opt:"optional",open:"Panel Kholain",demo:"Ye demo data hai. Asal panel mein aap ke apne salon, bookings, clients aur hisaab set honge.",dash:"Dashboard",book:"Bookings",cli:"Clients",svc:"Services",staff:"Staff",pay:"Payments",soc:"Social Posts",rep:"Reports",set:"Settings",today:"Aaj Ki Bookings",week:"Is Haftay",clients:"Kul Clients",pending:"Pending Payments",assistant:"Rana AI OS Assistant",asub:"Ye panel Rana AI OS ke saath connected hai. Bookings ya clients poochain, ya batayein kya add ya change karna hai.",send:"Bhejein",ask:"Apna sawal likhein...",reqBtn:"WhatsApp Par Request Bhejein",foot:"Free demo ke liye AUDIT likh kar bhej dein",err:"Business ka naam lazmi likhein.",confirmed:"Confirm",waiting:"Intezar",done:"Ho Gaya",addBook:"Booking Add Karein",clientName:"Client Ka Naam",service:"Service",time:"Waqt",save:"Save Karein",posts:"Is haftay ki posts tayyar",reminder:"WhatsApp par reminder gaya",summary:"Mahinay Ka Khulasa",note:"Request note ho gayi. Aap ke salon ke liye set kar dein ge."},
+ur:{entry:"اپنا سیلون پینل کھولیں",biz:"کاروبار کا نام",req:"لازمی",own:"مالک کا نام",mob:"موبائل نمبر",opt:"اختیاری",open:"پینل کھولیں",demo:"یہ ڈیمو ڈیٹا ہے۔ اصل پینل میں آپ کے اپنے سیلون، بکنگز، کلائنٹس اور حساب سیٹ ہوں گے۔",dash:"ڈیش بورڈ",book:"بکنگز",cli:"کلائنٹس",svc:"سروسز",staff:"اسٹاف",pay:"ادائیگیاں",soc:"سوشل پوسٹس",rep:"رپورٹس",set:"سیٹنگز",today:"آج کی بکنگز",week:"اس ہفتے",clients:"کل کلائنٹس",pending:"باقی ادائیگیاں",assistant:"Rana AI OS Assistant",asub:"یہ پینل Rana AI OS کے ساتھ connected ہے۔ بکنگز یا کلائنٹس پوچھیں، یا بتائیں کیا شامل یا تبدیل کرنا ہے۔",send:"بھیجیں",ask:"اپنا سوال لکھیں...",reqBtn:"WhatsApp پر درخواست بھیجیں",foot:"Free demo ke liye AUDIT likh kar bhej dein",err:"کاروبار کا نام لازمی لکھیں۔",confirmed:"کنفرم",waiting:"انتظار",done:"ہو گیا",addBook:"بکنگ شامل کریں",clientName:"کلائنٹ کا نام",service:"سروس",time:"وقت",save:"محفوظ کریں",posts:"اس ہفتے کی پوسٹس تیار",reminder:"WhatsApp پر یاد دہانی گئی",summary:"مہینے کا خلاصہ",note:"درخواست نوٹ ہو گئی۔ آپ کے سیلون کے لیے سیٹ کر دیں گے۔"}};
+function t(k){return T[L][k]||k}
+var bookings=[{n:"Ayesha (Demo)",s:"Haircut + Facial",time:"11:00 AM",st:"confirmed"},{n:"Fatima (Demo)",s:"Bridal Trial",time:"1:00 PM",st:"confirmed"},{n:"Zainab (Demo)",s:"Manicure Pedicure",time:"3:30 PM",st:"waiting"},{n:"Maryam (Demo)",s:"Hair Color",time:"5:00 PM",st:"waiting"}];
+var clients=[{n:"Ayesha (Demo)",v:"12 visits"},{n:"Fatima (Demo)",v:"8 visits"},{n:"Zainab (Demo)",v:"5 visits"},{n:"Maryam (Demo)",v:"3 visits"}];
+var services=["Haircut","Facial","Bridal Makeup","Hair Color","Manicure Pedicure","Waxing","Mehndi","Hair Treatment"];
+var staff=[{n:"Senior Beautician (Demo)",r:"Bridal / Facial"},{n:"Hair Expert (Demo)",r:"Cut / Color"},{n:"Assistant (Demo)",r:"Mani Pedi / Wax"}];
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function setLang(v){L=v;document.getElementById("lang").value=v;document.documentElement.lang=v==="ur"?"ur":v==="roman"?"ur":"en";document.body.dir=v==="ur"?"rtl":"ltr";render()}
+function nav(){var items=[["dashboard","dash"],["bookings","book"],["clients","cli"],["services","svc"],["staff","staff"],["payments","pay"],["social","soc"],["reports","rep"],["settings","set"]];
+return "<nav>"+items.map(function(i){return '<button class="'+(view===i[0]?"on":"")+'" onclick="go(\''+i[0]+'\')">'+t(i[1])+"</button>"}).join("")+"</nav>"}
+function go(v){view=v;if(window.__track)__track("section",{section:v});render()}
+function rows(list){return list.map(function(x){return '<div class="row"><span><b>'+esc(x.n)+'</b><br><span class="muted">'+esc(x.s||x.v||x.r||"")+" "+esc(x.time||"")+'</span></span>'+(x.st?'<span class="pill '+(x.st==="waiting"?"warn":"")+'">'+t(x.st)+"</span>":"")+"</div>"}).join("")}
+function chatbot(){return '<section class="card"><h2>🤖 '+t("assistant")+'</h2><p class="muted">'+t("asub")+'</p><div id="chatLog">'
++chat.map(function(m){return '<div class="msg '+(m.me?"me":"")+'">'+esc(m.text)+"</div>"}).join("")+'</div>'
++'<div class="chips"><button onclick="ask(\'bookings\')">Bookings?</button><button onclick="ask(\'clients\')">Clients?</button><button onclick="ask(\'social\')">Social posts?</button></div>'
++'<input id="chatIn" placeholder="'+t("ask")+'" onkeydown="if(event.key===\'Enter\')ask()">'
++'<button class="btn" onclick="ask()">'+t("send")+'</button> '
++'<a class="btn2" style="text-decoration:none" target="_blank" href="https://wa.me/923099360316?text='+encodeURIComponent("Salon panel request: "+biz+(owner?" ("+owner+")":""))+'">'+t("reqBtn")+"</a></section>"}
+function ask(q){var inp=document.getElementById("chatIn");var text=q||(inp?inp.value.trim():"");if(!text)return;
+chat.push({me:1,text:text});var low=text.toLowerCase(),ans;
+if(low.indexOf("book")>-1)ans=t("today")+": "+bookings.length+" — "+bookings.map(function(b){return b.n+" "+b.time}).join(", ");
+else if(low.indexOf("client")>-1)ans=t("clients")+": "+clients.length+" (Demo)";
+else if(low.indexOf("social")>-1||low.indexOf("post")>-1)ans=t("posts")+": 5 (Demo). "+t("reminder")+".";
+else if(low.indexOf("add")>-1||low.indexOf("change")>-1||low.indexOf("chahiye")>-1)ans=t("note");
+else ans=t("asub");
+chat.push({text:ans});if(window.__track)__track("chatbot_message",{text:text.slice(0,500)});render();
+var log=document.getElementById("chatLog");if(log)log.scrollTop=log.scrollHeight}
+function render(){document.getElementById("footNote").textContent=t("foot");document.getElementById("bizName").textContent=biz;
+var app=document.getElementById("app");
+if(!biz){app.innerHTML='<section class="card"><h1>💇 '+t("entry")+'</h1><p class="muted">'+t("demo")+'</p>'
++'<label>'+t("biz")+" ("+t("req")+')</label><input id="inBiz" placeholder="e.g. Glow Salon">'
++'<label>'+t("own")+" ("+t("opt")+')</label><input id="inOwn">'
++'<label>'+t("mob")+" ("+t("opt")+')</label><input id="inMob" inputmode="tel">'
++'<p id="err" style="color:#fca5a5"></p><button class="btn" onclick="openPanel()">'+t("open")+"</button></section>";return}
+var h=nav();
+if(view==="dashboard"){h+='<div class="grid"><div class="stat"><b>'+bookings.length+"</b>"+t("today")+'</div><div class="stat"><b>26</b>'+t("week")+' (Demo)</div><div class="stat"><b>'+clients.length+"</b>"+t("clients")+' (Demo)</div><div class="stat"><b>2</b>'+t("pending")+" (Demo)</div></div>"
++'<section class="card"><h2>'+t("book")+"</h2>"+rows(bookings)+"</section>"+chatbot()}
+else if(view==="bookings"){h+='<section class="card"><h2>'+t("book")+"</h2>"+rows(bookings)
++'<h3>'+t("addBook")+'</h3><label>'+t("clientName")+'</label><input id="nbN"><label>'+t("service")+'</label><select id="nbS">'
++services.map(function(s){return "<option>"+s+"</option>"}).join("")+'</select><label>'+t("time")+'</label><input id="nbT" placeholder="6:00 PM">'
++'<button class="btn" onclick="addBooking()">'+t("save")+"</button></section>"}
+else if(view==="clients")h+='<section class="card"><h2>'+t("cli")+"</h2>"+rows(clients)+"</section>";
+else if(view==="services")h+='<section class="card"><h2>'+t("svc")+"</h2>"+services.map(function(s){return '<div class="row"><span>✂️ '+s+'</span><span class="pill">'+t("confirmed")+"</span></div>"}).join("")+"</section>";
+else if(view==="staff")h+='<section class="card"><h2>'+t("staff")+"</h2>"+rows(staff)+"</section>";
+else if(view==="payments")h+='<section class="card"><h2>'+t("pay")+'</h2><div class="row"><span>Advance received (Demo)</span><span class="pill">'+t("done")+'</span></div><div class="row"><span>Balance pending (Demo)</span><span class="pill warn">'+t("waiting")+"</span></div></section>";
+else if(view==="social")h+='<section class="card"><h2>'+t("soc")+"</h2><p>📸 "+t("posts")+": 5 (Demo)</p><p>💬 "+t("reminder")+"</p></section>";
+else if(view==="reports")h+='<section class="card"><h2>'+t("summary")+' (Demo)</h2><div class="grid"><div class="stat"><b>104</b>'+t("book")+'</div><div class="stat"><b>'+clients.length+"</b>"+t("clients")+'</div></div><button class="btn2" onclick="window.print()">Print / PDF</button></section>';
+else h+='<section class="card"><h2>'+t("set")+'</h2><p class="muted">'+t("demo")+'</p><button class="btn2" onclick="biz=\'\';owner=\'\';mobile=\'\';render()">Reset Demo</button></section>';
+app.innerHTML=h}
+function addBooking(){var n=document.getElementById("nbN").value.trim();if(!n)return;
+bookings.push({n:n,s:document.getElementById("nbS").value,time:document.getElementById("nbT").value||"",st:"waiting"});render()}
+function openPanel(){var b=document.getElementById("inBiz").value.trim();
+if(!b){document.getElementById("err").textContent=t("err");return}
+biz=b;owner=document.getElementById("inOwn").value.trim();mobile=document.getElementById("inMob").value.trim();
+if(window.__track)__track("entry",{hostel:biz,business:biz,owner:owner,number:mobile,lang:L});view="dashboard";render()}
+var q=new URLSearchParams(location.search);
+if(q.get("lang"))L=q.get("lang");
+document.getElementById("lang").value=L;document.body.dir=L==="ur"?"rtl":"ltr";
+if(q.get("demo")==="1"){biz=q.get("biz")||"Glow Salon (Demo)";owner=q.get("owner")||"";mobile=q.get("mobile")||"";if(q.get("view"))view=q.get("view");
+if(q.get("chat")==="1")chat=[{text:T[L].asub},{me:1,text:"Bookings?"},{text:T[L].today+": "+bookings.length}];}
+render();
+if(q.get("check"))setTimeout(function(){var de=document.documentElement,d=document.createElement("div");d.id="checkResult";
+d.textContent="CHECK innerWidth="+innerWidth+" scrollWidth="+de.scrollWidth+" overflow="+(de.scrollWidth>innerWidth);document.body.appendChild(d)},300);
 </script>
 <script>
 (function(){try{
-var TOPIC="hpv-3dac9b0324ae6fc469a6b77317c2a538";
-var started=Date.now(), sid=Math.random().toString(36).slice(2,10);
-var q=new URLSearchParams(location.search), ref=(q.get("ref")||"").slice(0,40);
-var isTest=q.get("test")==="1"||ref.indexOf("test")===0, ip="", lastSection="", sections=[];
-var PANEL=document.title;
+var TOPIC="hpv-3dac9b0324ae6fc469a6b77317c2a538",SERVER="https://ntfy.hostux.net";
+var started=Date.now(),sid=Math.random().toString(36).slice(2,10);
+var q=new URLSearchParams(location.search);
+var ref=(q.get("ref")||"").slice(0,60);
+var isTest=q.get("test")==="1"||q.get("demo")==="1"||ref.indexOf("test")===0;
+var ip="",loc={},entryInfo={},sections=[],opened=false;
 function device(){var ua=navigator.userAgent||"";
  var os=/Android/i.test(ua)?"Android":/iPhone|iPad|iPod/i.test(ua)?"iPhone/iPad":/Windows/i.test(ua)?"Windows":/Macintosh/i.test(ua)?"Mac":/Linux/i.test(ua)?"Linux":"Unknown";
  var br=/Edg\//i.test(ua)?"Edge":/OPR\//i.test(ua)?"Opera":/SamsungBrowser/i.test(ua)?"Samsung Browser":/CriOS|Chrome\//i.test(ua)?"Chrome":/FxiOS|Firefox\//i.test(ua)?"Firefox":/Safari\//i.test(ua)?"Safari":"Browser";
  var kind=/Mobi|Android|iPhone|iPod/i.test(ua)?"Mobile":/iPad|Tablet/i.test(ua)?"Tablet":"Computer";
- return {kind:kind,os:os,browser:br,screen:screen.width+"x"+screen.height,lang:navigator.language||"",tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||"")};}
-function payload(type,extra){var d={type:type,sid:sid,ref:ref,test:isTest,panel:PANEL,at:new Date().toISOString(),
- elapsed:Math.round((Date.now()-started)/1000),ip:ip,device:device(),sections:sections.slice(-20)};
+ return{kind:kind,os:os,browser:br,screen:screen.width+"x"+screen.height,lang:navigator.language||"",tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||"")};}
+function payload(type,extra){var d={type:type,panel:"salonPanel",sid:sid,ref:ref,test:isTest,at:new Date().toISOString(),elapsed:Math.round((Date.now()-started)/1000),ip:ip,location:loc,device:device(),sections:sections.slice(-25),hostel:entryInfo.hostel||"",owner:entryInfo.owner||"",number:entryInfo.number||""};
  if(extra)for(var k in extra)d[k]=extra[k];return d;}
-function send(type,extra){try{fetch("https://ntfy.hostux.net/"+TOPIC,{method:"POST",body:JSON.stringify(payload(type,extra)),keepalive:true}).catch(function(){})}catch(e){}}
-window.__visitSend=send;
-function beacon(type){try{var body=JSON.stringify(payload(type));
- if(navigator.sendBeacon)navigator.sendBeacon("https://ntfy.hostux.net/"+TOPIC,new Blob([body],{type:"text/plain"}));else send(type);}catch(e){}}
-var ipDone=false;function openEvent(){if(ipDone)return;ipDone=true;send("page_open")}
-try{var ctl=("AbortController" in window)?new AbortController():null;var timer=setTimeout(openEvent,2500);
- fetch("https://api.ipify.org?format=json",ctl?{signal:ctl.signal}:{}).then(function(r){return r.json()})
- .then(function(j){ip=(j&&j.ip)||""}).catch(function(){}).then(function(){clearTimeout(timer);openEvent()});
-}catch(e){openEvent()}
-try{var _show=show;show=function(id){_show(id);
- if(id&&id!==lastSection){lastSection=id;sections.push(id);send("section",{section:id})}};}catch(e){}
-document.addEventListener("click",function(e){try{var a=e.target.closest&&e.target.closest('a[href*="wa.me"]');
- if(a)send("whatsapp_click")}catch(err){}},true);
+function send(type,extra){try{fetch(SERVER+"/"+TOPIC,{method:"POST",body:JSON.stringify(payload(type,extra)),keepalive:true}).catch(function(){})}catch(e){}}
+function beacon(type){try{var b=JSON.stringify(payload(type));
+ if(navigator.sendBeacon)navigator.sendBeacon(SERVER+"/"+TOPIC,new Blob([b],{type:"text/plain"}));else send(type);}catch(e){}}
+window.__track=function(type,extra){extra=extra||{};
+ if(type==="entry"){entryInfo={hostel:extra.hostel||"",owner:extra.owner||"",number:extra.number||""};}
+ if(type==="section"&&extra.section&&sections[sections.length-1]!==extra.section)sections.push(extra.section);
+ send(type,extra);};
+document.addEventListener("click",function(e){try{var a=e.target.closest&&e.target.closest('a[href*="wa.me"]');if(a)send("whatsapp_click",{href:(a.getAttribute("href")||"").slice(0,200)})}catch(err){}},true);
 setInterval(function(){if(!document.hidden)send("heartbeat")},60000);
 document.addEventListener("visibilitychange",function(){if(document.hidden)beacon("page_hidden")});
 window.addEventListener("pagehide",function(){beacon("page_close")});
+function openOnce(){if(opened)return;opened=true;send("page_open");}
+var sources=[
+ ["https://ipapi.co/json/",function(j){return{ip:j.ip,city:j.city,region:j.region,country:j.country_name,org:j.org}}],
+ ["https://ipwho.is/",function(j){return{ip:j.ip,city:j.city,region:j.region,country:j.country,org:(j.connection&&j.connection.isp)||""}}],
+ ["https://api.ipify.org?format=json",function(j){return{ip:j.ip}}]
+];
+var done=false,timer=setTimeout(openOnce,3000);
+sources.forEach(function(src){try{
+ var ctl=("AbortController" in window)?new AbortController():null;
+ var to=setTimeout(function(){if(ctl)ctl.abort()},3500);
+ fetch(src[0],ctl?{signal:ctl.signal}:{}).then(function(r){return r.json()}).then(function(j){
+  clearTimeout(to);if(done||!j||!j.ip)return;done=true;
+  var v=src[1](j);ip=v.ip||"";loc={city:v.city||"",region:v.region||"",country:v.country||"",org:v.org||"",source:"ip"};
+  if(opened)send("ip_update");else{clearTimeout(timer);openOnce();}
+ }).catch(function(){clearTimeout(to)});
+}catch(e){}});
 }catch(e){}})();
 </script>
 </body></html>

@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rana AI OS — UAE Business Panel Demo</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#07090d;--card:#12161f;--card2:#181e2a;--line:#242c3d;--txt:#f2f5f9;--mut:#9aa7ba;--grn:#22c55e;--grn2:#16a34a;--gold:#e8c15a}
+body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:14px}
+.badge{display:inline-block;background:linear-gradient(135deg,var(--grn),var(--grn2));color:#04140a;font-weight:800;padding:7px 14px;border-radius:999px;font-size:14px;letter-spacing:.4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
+h1{font-size:30px;line-height:1.2;margin:14px 0 8px}
+h2{font-size:21px;margin:6px 0 12px}
+.sub{color:var(--mut);line-height:1.55;font-size:15px}
+label{display:block;font-size:14px;color:var(--mut);margin:14px 0 6px}
+input,select,textarea{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:13px;font-size:16px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font-weight:800;font-size:17px;background:linear-gradient(135deg,var(--grn),var(--grn2));color:#04140a;cursor:pointer;margin-top:18px}
+.btn2{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.err{color:#f87171;font-size:14px;margin-top:10px;display:none}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.langs{display:flex;gap:6px;flex-wrap:wrap}
+.langs button{background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:8px 13px;cursor:pointer;font-size:14px}
+.langs button.on{background:var(--grn);color:#04140a;font-weight:800;border-color:var(--grn)}
+.nav{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;}.nav::-webkit-scrollbar{display:none}.nav{padding:12px 0 4px;-webkit-overflow-scrolling:touch}
+.nav button{flex:0 0 auto;background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:10px 16px;cursor:pointer;font-size:15px}
+.nav button.on{background:linear-gradient(135deg,var(--grn),var(--grn2));color:#04140a;font-weight:800;border-color:var(--grn)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:12px}
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:16px}
+.stat b{font-size:28px;display:block;color:var(--grn)}
+.stat span{color:var(--mut);font-size:14px;line-height:1.4;display:block;margin-top:4px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:13px;margin:10px 0}
+.row .who b{display:block;font-size:16px}
+.row .who span{color:var(--mut);font-size:14px}
+.pill{font-size:13px;font-weight:700;padding:5px 11px;border-radius:999px;background:#12351f;color:#4ade80;border:1px solid #1d5c33}
+.pill.wait{background:#3a2f10;color:var(--gold);border-color:#6b5518}
+.pill.due{background:#3d1518;color:#f87171;border-color:#6e2329}
+.chatlog{max-height:300px;overflow-y:auto;scrollbar-width:none;}.chatlog::-webkit-scrollbar{display:none}.chatlog{display:flex;flex-direction:column;gap:9px;padding:4px 0}
+.msg{max-width:86%;padding:11px 14px;border-radius:16px;line-height:1.5;font-size:15px;white-space:pre-wrap;word-break:break-word}
+.msg.bot{background:var(--card2);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.me{background:linear-gradient(135deg,var(--grn),var(--grn2));color:#04140a;align-self:flex-end;border-bottom-right-radius:4px;font-weight:600}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+.chips button{background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:8px 13px;cursor:pointer;font-size:14px}
+.sendrow{display:flex;gap:8px}
+.sendrow input{flex:1}
+.sendrow button{flex:0 0 auto;border:0;border-radius:12px;padding:0 20px;font-weight:800;background:linear-gradient(135deg,var(--grn),var(--grn2));color:#04140a;cursor:pointer}
+.foot{color:var(--mut);font-size:14px;text-align:center;padding:18px 0 26px;line-height:1.6}
+.foot a{color:var(--grn);font-weight:800;text-decoration:none}
+.demoTag{display:inline-block;background:#3a2f10;color:var(--gold);border:1px solid #6b5518;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;margin-top:8px}
+[dir=rtl] .msg.bot{align-self:flex-end;border-bottom-left-radius:16px;border-bottom-right-radius:4px}
+[dir=rtl] .msg.me{align-self:flex-start;border-bottom-right-radius:16px;border-bottom-left-radius:4px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ENTRY -->
+<section id="entry">
+  <span class="badge">RANA AI OS</span>
+  <h1 data-i="title"></h1>
+  <p class="sub" data-i="subtitle"></p>
+  <span class="demoTag" data-i="demoTag"></span>
+  <div class="card">
+    <label data-i="bizName"></label>
+    <input id="biz" autocomplete="organization">
+    <label data-i="category"></label>
+    <select id="cat">
+      <option value="salon"></option><option value="clinic"></option>
+      <option value="restaurant"></option><option value="property"></option>
+    </select>
+    <label data-i="owner"></label>
+    <input id="owner" autocomplete="name">
+    <label data-i="mobile"></label>
+    <input id="mobile" inputmode="tel" autocomplete="tel" placeholder="+971 ...">
+    <label data-i="language"></label>
+    <select id="langSel">
+      <option value="en">English</option>
+      <option value="roman">Pakistani Roman Urdu</option>
+      <option value="ur">Pakistani Urdu</option>
+    </select>
+    <div class="err" id="err"></div>
+    <button class="btn" id="openBtn"></button>
+  </div>
+  <p class="foot"><span data-i="connected"></span><br><a href="https://wa.me/923099360316" target="_blank" rel="noopener">Rana AI — 03099360316</a></p>
+</section>
+
+<!-- PANEL -->
+<section id="panel" class="hidden">
+  <div class="top">
+    <span class="badge">RANA AI OS</span>
+    <div class="langs">
+      <button data-lang="en">English</button>
+      <button data-lang="roman">Roman Urdu</button>
+      <button data-lang="ur">اردو</button>
+    </div>
+  </div>
+  <h1 id="bizTitle" style="font-size:25px"></h1>
+  <p class="sub" id="bizSub"></p>
+  <nav class="nav" id="nav"></nav>
+  <div id="view"></div>
+
+  <div class="card" id="chatCard">
+    <h2 data-i="assistant"></h2>
+    <p class="sub" data-i="assistantSub"></p>
+    <div class="chatlog" id="chatlog"></div>
+    <div class="chips" id="chips"></div>
+    <div class="sendrow">
+      <input id="chatIn">
+      <button id="chatSend"></button>
+    </div>
+    <button class="btn btn2" id="waBtn"></button>
+  </div>
+  <p class="foot"><span data-i="connected"></span><br><a href="https://wa.me/923099360316" target="_blank" rel="noopener">Rana AI — 03099360316</a></p>
+</section>
+</div>
+
+<script>
+"use strict";
+/* Tracking: secret-safe. No secret/key is embedded in this page.
+   Events are queued locally and sent only if an endpoint is provided
+   at deploy time via ?track=<https-url> or window.RANA_TRACK_ENDPOINT. */
+var TRACK_ENDPOINT=(window.RANA_TRACK_ENDPOINT||new URLSearchParams(location.search).get("track")||"");
+var QS=new URLSearchParams(location.search);
+var TEST=QS.get("demo")==="1"||QS.get("test")==="1"||(QS.get("ref")||"").indexOf("test")===0;
+var SID=Math.random().toString(36).slice(2)+Date.now().toString(36);
+var T0=Date.now(), seen=[], ipInfo={ip:"",city:"",region:"",country:"",org:""};
+var state={lang:QS.get("lang")||"en",biz:"",owner:"",mobile:"",cat:"salon",view:"dashboard"};
+if(["en","roman","ur"].indexOf(state.lang)<0)state.lang="en";
+
+function track(type,extra){
+  var ev={type:type,session:SID,ref:QS.get("ref")||"",test:TEST,ts:new Date().toISOString(),
+    elapsed:Math.round((Date.now()-T0)/1000),panel:"uae",biz:state.biz,owner:state.owner,
+    mobile:state.mobile,cat:state.cat,lang:state.lang,sections:seen.slice(),
+    ip:ipInfo.ip,city:ipInfo.city,region:ipInfo.region,country:ipInfo.country,org:ipInfo.org,
+    locSource:ipInfo.ip?"ip":"",screen:screen.width+"x"+screen.height,
+    tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||""),ua:navigator.userAgent};
+  if(extra)for(var k in extra)ev[k]=extra[k];
+  try{var q=JSON.parse(localStorage.getItem("rana_uae_events")||"[]");q.push(ev);
+      localStorage.setItem("rana_uae_events",JSON.stringify(q.slice(-200)));}catch(e){}
+  if(TRACK_ENDPOINT&&/^https:\/\//.test(TRACK_ENDPOINT)){
+    try{if(navigator.sendBeacon)navigator.sendBeacon(TRACK_ENDPOINT,JSON.stringify(ev));
+        else fetch(TRACK_ENDPOINT,{method:"POST",body:JSON.stringify(ev),keepalive:true});}catch(e){}
+  }
+  return ev;
+}
+function fetchIP(){
+  var done=false;
+  function ok(d){if(done||!d||!d.ip)return;done=true;
+    ipInfo={ip:d.ip||"",city:d.city||"",region:d.region||d.regionName||"",
+      country:d.country_name||d.country||"",org:d.org||d.isp||""};
+    track("ip_update");}
+  try{fetch("https://ipapi.co/json/").then(function(r){return r.json()}).then(ok).catch(function(){});}catch(e){}
+  try{fetch("https://ipwho.is/").then(function(r){return r.json()}).then(function(d){
+    if(d&&d.success!==false)ok({ip:d.ip,city:d.city,region:d.region,country:d.country,org:(d.connection||{}).isp});}).catch(function(){});}catch(e){}
+  try{fetch("https://api.ipify.org?format=json").then(function(r){return r.json()}).then(ok).catch(function(){});}catch(e){}
+}
+
+var I={
+en:{title:"UAE Business Panel",subtitle:"Salon, clinic, restaurant or property — bookings, customers, payments and social media in one clear screen. Dubai and Sharjah ready.",
+demoTag:"DEMO — sample data, your real data is set up on final order",
+bizName:"Business Name (required)",category:"Business Category",owner:"Owner Name (optional)",mobile:"Mobile / WhatsApp (optional)",
+language:"Language",open:"Open Panel",err:"Please write your business name.",
+connected:"This panel is connected with Rana AI OS.",
+assistant:"Rana AI OS Assistant",assistantSub:"Ask about bookings, leads, payments or social media — or tell us what to add or change.",
+chatPh:"Write your question...",send:"Send",wa:"Send Request on WhatsApp",
+cats:{salon:"Salon / Parlour",clinic:"Clinic / Dental",restaurant:"Restaurant / Cafe",property:"Real Estate / Property"},
+nav:{dashboard:"Dashboard",bookings:"Bookings / Leads",customers:"Customers",payments:"Payments",social:"Social Media",reports:"Reports",settings:"Settings"},
+hello:"Assalam-o-Alaikum! I am your Rana AI OS Assistant. Ask me about today's bookings, new leads, pending payments or social posts.",
+chips:["Today's bookings?","New leads?","Pending payments?","Social posts?"],
+ans:{book:"Today there are 9 bookings/leads. 3 are new and waiting for a reply. Reply fast — in UAE, the business that replies first usually gets the customer.",
+lead:"This week 24 new leads came from WhatsApp and Instagram. 6 still need follow-up. Rana AI OS sends a reminder so no lead goes cold.",
+pay:"Pending payments: 4 customers. Send a polite WhatsApp reminder from the Payments section.",
+social:"This week 5 posts are ready: 3 reels and 2 photo posts from your real work. Comments get a fast reply, spam is removed.",
+note:"Noted! Your request is saved. Tap the WhatsApp button below and Rana AI will set it up for you.",
+fallback:"I can answer about bookings, leads, payments and social media. For anything else, write your request and send it on WhatsApp below."},
+stats:{book:"Today's bookings / leads",newLead:"New leads waiting reply",cust:"Customers this month",pend:"Pending payments"},
+secNote:{bookings:"Every booking and lead in one list — no inquiry lost in chats.",
+customers:"Customer record with visit history — repeat customers are the cheapest income.",
+payments:"Paid and pending in one place, with WhatsApp reminder for pending.",
+social:"Regular posts and reels from your real photos/videos, comments reply, spam removed.",
+reports:"Weekly and monthly report: bookings, leads, income and pending.",
+settings:"Business name, category, language and demo reset."},
+status:{confirmed:"Confirmed",waiting:"Waiting reply",paid:"Paid",pending:"Pending",done:"Done",ready:"Ready"},
+reset:"Reset Demo",save:"Save",saved:"Saved."},
+roman:{title:"UAE Business Panel",subtitle:"Salon, clinic, restaurant ya property — bookings, customers, payments aur social media ek saaf screen par. Dubai aur Sharjah ke liye tayyar.",
+demoTag:"DEMO — sample data hai, asal data final order par set hoga",
+bizName:"Business Name (lazmi)",category:"Business Category",owner:"Owner Name (optional)",mobile:"Mobile / WhatsApp (optional)",
+language:"Zuban / Language",open:"Panel Kholain",err:"Baraye meharbani business ka naam likhein.",
+connected:"Ye panel Rana AI OS ke saath connected hai.",
+assistant:"Rana AI OS Assistant",assistantSub:"Bookings, leads, payments ya social media poochain — ya batayein kya add ya change karna hai.",
+chatPh:"Apna sawal likhein...",send:"Bhejein",wa:"Request WhatsApp Par Bhejein",
+cats:{salon:"Salon / Parlour",clinic:"Clinic / Dental",restaurant:"Restaurant / Cafe",property:"Real Estate / Property"},
+nav:{dashboard:"Dashboard",bookings:"Bookings / Leads",customers:"Customers",payments:"Payments",social:"Social Media",reports:"Reports",settings:"Settings"},
+hello:"Assalam-o-Alaikum! Main aap ka Rana AI OS Assistant hoon. Aaj ki bookings, nayi leads, pending payments ya social posts poochain.",
+chips:["Aaj ki bookings?","Nayi leads?","Pending payments?","Social posts?"],
+ans:{book:"Aaj 9 bookings/leads hain. 3 nayi hain aur reply ka intezar kar rahi hain. Jaldi reply karein — UAE mein jo business pehle reply karta hai, customer aam taur par usi ko milta hai.",
+lead:"Is haftay WhatsApp aur Instagram se 24 nayi leads aayi hain. 6 ko follow-up chahiye. Rana AI OS reminder bhejta hai taake koi lead thandi na ho.",
+pay:"Pending payments: 4 customers. Payments section se polite WhatsApp reminder bhej dein.",
+social:"Is haftay 5 posts tayyar hain: aap ke asal kaam ki 3 reels aur 2 photo posts. Comments ka foran reply, spam delete.",
+note:"Note kar liya! Aap ki request save ho gayi hai. Neeche WhatsApp button dabayein, Rana AI aap ke liye set kar dega.",
+fallback:"Main bookings, leads, payments aur social media ka jawab de sakta hoon. Baqi kisi kaam ke liye request likh kar neeche WhatsApp par bhej dein."},
+stats:{book:"Aaj ki bookings / leads",newLead:"Nayi leads, reply baqi",cust:"Is mahinay ke customers",pend:"Pending payments"},
+secNote:{bookings:"Har booking aur lead ek list mein — koi inquiry chats mein gum nahi.",
+customers:"Customer record visit history ke saath — repeat customer sab se sasti income hai.",
+payments:"Paid aur pending ek jagah, pending par WhatsApp reminder.",
+social:"Aap ki asal photos/videos se regular posts aur reels, comments reply, spam delete.",
+reports:"Hafta aur mahina report: bookings, leads, income aur pending.",
+settings:"Business naam, category, zuban aur demo reset."},
+status:{confirmed:"Confirmed",waiting:"Reply baqi",paid:"Paid",pending:"Pending",done:"Done",ready:"Tayyar"},
+reset:"Demo Reset",save:"Save",saved:"Save ho gaya."},
+ur:{title:"یو اے ای بزنس پینل",subtitle:"سیلون، کلینک، ریسٹورنٹ یا پراپرٹی — بکنگ، کسٹمر، پیمنٹ اور سوشل میڈیا ایک صاف اسکرین پر۔ دبئی اور شارجہ کے لیے تیار۔",
+demoTag:"ڈیمو — نمونہ ڈیٹا ہے، اصل ڈیٹا فائنل آرڈر پر سیٹ ہوگا",
+bizName:"بزنس کا نام (لازمی)",category:"بزنس کی قسم",owner:"مالک کا نام (اختیاری)",mobile:"موبائل / واٹس ایپ (اختیاری)",
+language:"زبان",open:"پینل کھولیں",err:"براہ کرم بزنس کا نام لکھیں۔",
+connected:"یہ پینل Rana AI OS کے ساتھ منسلک ہے۔",
+assistant:"Rana AI OS اسسٹنٹ",assistantSub:"بکنگ، لیڈز، پیمنٹ یا سوشل میڈیا پوچھیں — یا بتائیں کیا شامل یا تبدیل کرنا ہے۔",
+chatPh:"اپنا سوال لکھیں...",send:"بھیجیں",wa:"درخواست واٹس ایپ پر بھیجیں",
+cats:{salon:"سیلون / پارلر",clinic:"کلینک / ڈینٹل",restaurant:"ریسٹورنٹ / کیفے",property:"رئیل اسٹیٹ / پراپرٹی"},
+nav:{dashboard:"ڈیش بورڈ",bookings:"بکنگ / لیڈز",customers:"کسٹمرز",payments:"پیمنٹس",social:"سوشل میڈیا",reports:"رپورٹس",settings:"سیٹنگز"},
+hello:"السلام علیکم! میں آپ کا Rana AI OS اسسٹنٹ ہوں۔ آج کی بکنگ، نئی لیڈز، زیر التوا پیمنٹ یا سوشل پوسٹس پوچھیں۔",
+chips:["آج کی بکنگ؟","نئی لیڈز؟","زیر التوا پیمنٹ؟","سوشل پوسٹس؟"],
+ans:{book:"آج 9 بکنگ/لیڈز ہیں۔ 3 نئی ہیں اور جواب کا انتظار کر رہی ہیں۔ جلدی جواب دیں — یو اے ای میں جو بزنس پہلے جواب دیتا ہے، کسٹمر عام طور پر اسی کو ملتا ہے۔",
+lead:"اس ہفتے واٹس ایپ اور انسٹاگرام سے 24 نئی لیڈز آئی ہیں۔ 6 کو فالو اپ چاہیے۔ Rana AI OS یاد دہانی بھیجتا ہے تاکہ کوئی لیڈ ٹھنڈی نہ ہو۔",
+pay:"زیر التوا پیمنٹ: 4 کسٹمرز۔ پیمنٹس سیکشن سے شائستہ واٹس ایپ یاد دہانی بھیج دیں۔",
+social:"اس ہفتے 5 پوسٹس تیار ہیں: آپ کے اصل کام کی 3 ریلز اور 2 فوٹو پوسٹس۔ کمنٹس کا فوری جواب، اسپام حذف۔",
+note:"نوٹ کر لیا! آپ کی درخواست محفوظ ہو گئی ہے۔ نیچے واٹس ایپ بٹن دبائیں، Rana AI آپ کے لیے سیٹ کر دے گا۔",
+fallback:"میں بکنگ، لیڈز، پیمنٹ اور سوشل میڈیا کا جواب دے سکتا ہوں۔ باقی کسی کام کے لیے درخواست لکھ کر نیچے واٹس ایپ پر بھیج دیں۔"},
+stats:{book:"آج کی بکنگ / لیڈز",newLead:"نئی لیڈز، جواب باقی",cust:"اس مہینے کے کسٹمرز",pend:"زیر التوا پیمنٹ"},
+secNote:{bookings:"ہر بکنگ اور لیڈ ایک لسٹ میں — کوئی انکوائری چیٹس میں گم نہیں۔",
+customers:"کسٹمر ریکارڈ وزٹ ہسٹری کے ساتھ — ریپیٹ کسٹمر سب سے سستی آمدنی ہے۔",
+payments:"ادا شدہ اور زیر التوا ایک جگہ، زیر التوا پر واٹس ایپ یاد دہانی۔",
+social:"آپ کی اصل تصاویر/ویڈیوز سے باقاعدہ پوسٹس اور ریلز، کمنٹس جواب، اسپام حذف۔",
+reports:"ہفتہ اور مہینہ رپورٹ: بکنگ، لیڈز، آمدنی اور زیر التوا۔",
+settings:"بزنس نام، قسم، زبان اور ڈیمو ری سیٹ۔"},
+status:{confirmed:"کنفرم",waiting:"جواب باقی",paid:"ادا شدہ",pending:"زیر التوا",done:"مکمل",ready:"تیار"},
+reset:"ڈیمو ری سیٹ",save:"محفوظ کریں",saved:"محفوظ ہو گیا۔"}
+};
+function t(){return I[state.lang]}
+function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+
+/* Demo rows per category (clearly sample data) */
+var ROWS={
+salon:{bookings:[["Ayesha K. — Haircut + Color","Today 4:00 PM","confirmed"],["Fatima S. — Facial","Today 5:30 PM","waiting"],["Mariam A. — Bridal Trial","Tomorrow 12:00 PM","confirmed"]],
+customers:[["Ayesha K.","12 visits — regular"],["Fatima S.","5 visits"],["Hina R.","First visit this week"]],
+payments:[["Ayesha K.","Paid — card","paid"],["Mariam A.","Advance pending","pending"]],
+social:[["Hair color reel","Ready to post","ready"],["Before/after photo post","Posted yesterday","done"]]},
+clinic:{bookings:[["Ahmed R. — Dental Checkup","Today 3:00 PM","confirmed"],["Sara M. — Cleaning","Today 4:30 PM","waiting"],["Usman T. — Root Canal Review","Tomorrow 11:00 AM","confirmed"]],
+customers:[["Ahmed R.","3 visits — recall due"],["Sara M.","New patient"],["Usman T.","Treatment in progress"]],
+payments:[["Ahmed R.","Paid — card","paid"],["Usman T.","Second instalment pending","pending"]],
+social:[["Teeth whitening reel","Ready to post","ready"],["Doctor tip photo post","Posted yesterday","done"]]},
+restaurant:{bookings:[["Table for 4 — Bilal H.","Today 8:00 PM","confirmed"],["Family order — WhatsApp","Today 7:15 PM","waiting"],["Office lunch order","Tomorrow 1:00 PM","confirmed"]],
+customers:[["Bilal H.","Orders every weekend"],["Family group","6 orders this month"],["Office team","Weekly lunch"]],
+payments:[["Bilal H.","Paid — cash","paid"],["Office lunch","Invoice pending","pending"]],
+social:[["Biryani reel","Ready to post","ready"],["Weekend deal photo post","Posted yesterday","done"]]},
+property:{bookings:[["2BHK inquiry — Al Nahda","New lead, reply fast","waiting"],["Villa viewing — Sharjah","Tomorrow 10:00 AM","confirmed"],["Studio inquiry — Deira","Follow-up due today","waiting"]],
+customers:[["Buyer — 2BHK, Al Nahda","Budget noted, 2 viewings"],["Tenant — Studio, Deira","Renewal next month"]],
+payments:[["Commission — 1BHK deal","Received","paid"],["Commission — studio deal","Pending","pending"]],
+social:[["New listing walkthrough reel","Ready to post","ready"],["Area price update post","Posted yesterday","done"]]}
+};
+
+function applyLang(){
+  document.documentElement.lang=state.lang==="ur"?"ur":(state.lang==="roman"?"ur-Latn":"en");
+  document.documentElement.dir=state.lang==="ur"?"rtl":"ltr";
+  document.querySelectorAll("[data-i]").forEach(function(el){el.textContent=t()[el.getAttribute("data-i")]||""});
+  var cat=document.getElementById("cat");
+  ["salon","clinic","restaurant","property"].forEach(function(c,i){cat.options[i].textContent=t().cats[c]});
+  document.getElementById("openBtn").textContent=t().open;
+  document.getElementById("err").textContent=t().err;
+  document.getElementById("langSel").value=state.lang;
+  document.getElementById("chatIn").placeholder=t().chatPh;
+  document.getElementById("chatSend").textContent=t().send;
+  document.getElementById("waBtn").textContent=t().wa;
+  document.querySelectorAll(".langs button").forEach(function(b){
+    b.classList.toggle("on",b.getAttribute("data-lang")===state.lang)});
+  renderNav();renderView();renderChips();
+  if(state.biz)document.getElementById("bizSub").textContent=
+    t().cats[state.cat]+(state.owner?" — "+state.owner:"");
+}
+function renderNav(){
+  var nav=document.getElementById("nav");nav.innerHTML="";
+  Object.keys(t().nav).forEach(function(k){
+    var b=document.createElement("button");b.textContent=t().nav[k];
+    if(k===state.view)b.className="on";
+    b.onclick=function(){state.view=k;if(seen.indexOf(k)<0)seen.push(k);
+      track("section",{section:k});renderNav();renderView();};
+    nav.appendChild(b);});
+}
+function rowsHtml(list){
+  return list.map(function(r){
+    var cls=r[2]==="waiting"||r[2]==="pending"?"wait":(r[2]==="due"?"due":"");
+    return '<div class="row"><div class="who"><b>'+esc(r[0])+'</b><span>'+esc(r[1])+
+      '</span></div><span class="pill '+cls+'">'+esc(t().status[r[2]]||r[2])+'</span></div>';
+  }).join("");
+}
+function renderView(){
+  var v=document.getElementById("view");if(!state.biz){v.innerHTML="";return}
+  var d=ROWS[state.cat],k=state.view;
+  if(k==="dashboard"){
+    v.innerHTML='<div class="card"><h2>'+esc(t().nav.dashboard)+'</h2><div class="grid">'+
+    '<div class="stat"><b>9</b><span>'+esc(t().stats.book)+'</span></div>'+
+    '<div class="stat"><b>3</b><span>'+esc(t().stats.newLead)+'</span></div>'+
+    '<div class="stat"><b>128</b><span>'+esc(t().stats.cust)+'</span></div>'+
+    '<div class="stat"><b>4</b><span>'+esc(t().stats.pend)+'</span></div></div>'+
+    '<span class="demoTag">'+esc(t().demoTag)+'</span></div>'+
+    '<div class="card"><h2>'+esc(t().nav.bookings)+'</h2>'+rowsHtml(d.bookings)+'</div>';
+  }else if(k==="reports"){
+    v.innerHTML='<div class="card"><h2>'+esc(t().nav.reports)+'</h2><p class="sub">'+esc(t().secNote.reports)+'</p><div class="grid" style="margin-top:12px">'+
+    '<div class="stat"><b>54</b><span>'+esc(t().stats.book)+' (week)</span></div>'+
+    '<div class="stat"><b>24</b><span>'+esc(t().stats.newLead)+' (week)</span></div>'+
+    '<div class="stat"><b>128</b><span>'+esc(t().stats.cust)+'</span></div>'+
+    '<div class="stat"><b>4</b><span>'+esc(t().stats.pend)+'</span></div></div>'+
+    '<span class="demoTag">'+esc(t().demoTag)+'</span></div>';
+  }else if(k==="settings"){
+    v.innerHTML='<div class="card"><h2>'+esc(t().nav.settings)+'</h2><p class="sub">'+esc(t().secNote.settings)+'</p>'+
+    '<label>'+esc(t().bizName)+'</label><input id="setBiz" value="'+esc(state.biz)+'">'+
+    '<label>'+esc(t().category)+'</label><select id="setCat">'+
+    ["salon","clinic","restaurant","property"].map(function(c){
+      return '<option value="'+c+'"'+(c===state.cat?" selected":"")+'>'+esc(t().cats[c])+'</option>'}).join("")+
+    '</select><button class="btn" id="setSave">'+esc(t().save)+'</button>'+
+    '<button class="btn btn2" id="setReset">'+esc(t().reset)+'</button></div>';
+    document.getElementById("setSave").onclick=function(){
+      state.biz=document.getElementById("setBiz").value.trim()||state.biz;
+      state.cat=document.getElementById("setCat").value;
+      document.getElementById("bizTitle").textContent=state.biz;applyLang();alert(t().saved);};
+    document.getElementById("setReset").onclick=function(){location.href=location.pathname;};
+  }else{
+    v.innerHTML='<div class="card"><h2>'+esc(t().nav[k])+'</h2><p class="sub">'+
+      esc(t().secNote[k]||"")+'</p>'+rowsHtml(d[k]||[])+
+      '<span class="demoTag">'+esc(t().demoTag)+'</span></div>';
+  }
+}
+function addMsg(text,who){
+  var log=document.getElementById("chatlog"),m=document.createElement("div");
+  m.className="msg "+who;m.textContent=text;log.appendChild(m);log.scrollTop=log.scrollHeight;
+}
+function renderChips(){
+  var c=document.getElementById("chips");c.innerHTML="";
+  t().chips.forEach(function(q){var b=document.createElement("button");b.textContent=q;
+    b.onclick=function(){ask(q)};c.appendChild(b);});
+}
+function ask(q){
+  q=(q||"").trim();if(!q)return;
+  addMsg(q,"me");track("chatbot_message",{text:q.slice(0,500)});
+  var s=q.toLowerCase(),a=t().ans.fallback;
+  if(/book|appointment|table|viewing|بکنگ/.test(s))a=t().ans.book;
+  else if(/lead|inquiry|customer|لیڈ/.test(s))a=t().ans.lead;
+  else if(/pay|pending|due|payment|پیمنٹ/.test(s))a=t().ans.pay;
+  else if(/social|post|reel|instagram|facebook|tiktok|پوسٹ/.test(s))a=t().ans.social;
+  else if(/add|change|chahiye|lagana|شامل|تبدیل/.test(s))a=t().ans.note;
+  setTimeout(function(){addMsg(a,"bot")},250);
+}
+document.getElementById("chatSend").onclick=function(){
+  var i=document.getElementById("chatIn");ask(i.value);i.value="";};
+document.getElementById("chatIn").addEventListener("keydown",function(e){
+  if(e.key==="Enter")document.getElementById("chatSend").click();});
+document.getElementById("waBtn").onclick=function(){
+  track("whatsapp_click");
+  var txt="Assalam-o-Alaikum, main "+(state.biz||"apne business")+" ("+t().cats[state.cat]+
+    ") ke liye Rana AI OS panel ki maloomat chahta hoon."+(state.owner?" Owner: "+state.owner+".":"");
+  window.open("https://wa.me/923099360316?text="+encodeURIComponent(txt),"_blank");};
+document.querySelectorAll(".langs button").forEach(function(b){
+  b.onclick=function(){state.lang=b.getAttribute("data-lang");applyLang();
+    track("language",{lang:state.lang});};});
+document.getElementById("langSel").onchange=function(){state.lang=this.value;applyLang();};
+
+function openPanel(){
+  var biz=document.getElementById("biz").value.trim();
+  if(!biz){document.getElementById("err").style.display="block";return}
+  state.biz=biz;state.owner=document.getElementById("owner").value.trim();
+  state.mobile=document.getElementById("mobile").value.trim();
+  state.cat=document.getElementById("cat").value;
+  document.getElementById("entry").classList.add("hidden");
+  document.getElementById("panel").classList.remove("hidden");
+  document.getElementById("bizTitle").textContent=state.biz;
+  if(seen.indexOf("dashboard")<0)seen.push("dashboard");
+  track("entry");
+  applyLang();
+  if(!document.getElementById("chatlog").children.length)addMsg(t().hello,"bot");
+  window.scrollTo(0,0);
+}
+document.getElementById("openBtn").onclick=openPanel;
+
+/* Demo/screenshot helpers: ?demo=1&view=bookings&lang=roman&cat=salon */
+if(QS.get("demo")==="1"){
+  document.getElementById("biz").value=QS.get("biz")||"Dubai Glow Salon";
+  document.getElementById("cat").value=QS.get("cat")||"salon";
+  state.view=QS.get("view")||"dashboard";
+  openPanel();
+  if(QS.get("chat")==="1"){ask(t().chips[0]);}
+}
+applyLang();
+track("page_open");fetchIP();
+setInterval(function(){track("heartbeat")},60000);
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden)track("page_hidden");});
+window.addEventListener("pagehide",function(){track("page_close")});
+if(QS.get("check")==="1"){
+  var d=document.createElement("div");d.id="overflowCheck";
+  d.textContent="overflow:"+(document.documentElement.scrollWidth>document.documentElement.clientWidth);
+  document.body.appendChild(d);
+}
+</script>
+</body>
+</html>
